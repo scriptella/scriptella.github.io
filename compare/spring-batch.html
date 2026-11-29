@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://scriptella.org/compare/spring-batch.html">
   <meta property="og:title" content="Scriptella vs Spring Batch | Scriptella">
   <meta property="og:description" content="Compare Scriptella and Spring Batch for Java ETL, from a replayable CSV import to a chunk-oriented job with persistent execution state and restart.">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="article">
   <meta property="og:site_name" content="Scriptella">
   <meta property="og:url" content="https://scriptella.org/compare/spring-batch.html">
   <meta property="og:image" content="https://scriptella.org/images/scriptella-og.jpg">
@@ -20,6 +20,29 @@
   <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
   <meta name="twitter:title" content="Scriptella vs Spring Batch | Scriptella">
   <meta name="twitter:description" content="Compare Scriptella and Spring Batch for Java ETL, from a replayable CSV import to a chunk-oriented job with persistent execution state and restart.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://scriptella.org/compare/spring-batch.html#article",
+    "url": "https://scriptella.org/compare/spring-batch.html",
+    "mainEntityOfPage": "https://scriptella.org/compare/spring-batch.html",
+    "headline": "Scriptella vs Spring Batch",
+    "description": "Compare Scriptella and Spring Batch for Java ETL, from a replayable CSV import to a chunk-oriented job with persistent execution state and restart.",
+    "author": {
+      "@type": "Person",
+      "@id": "https://scriptella.org/support.html#ted-kupolov",
+      "name": "Ted Kupolov",
+      "url": "https://scriptella.org/support.html#ted-kupolov"
+    },
+    "about": {
+      "@id": "https://scriptella.org/#software",
+      "@type": "SoftwareApplication",
+      "name": "Scriptella",
+      "url": "https://scriptella.org/"
+    }
+  }
+  </script>
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -75,6 +98,7 @@
 
     <article class="page-content">
       <h1>Scriptella vs Spring Batch</h1>
+      <p>By <a rel="author" href="../support.html#ted-kupolov">Ted Kupolov</a></p>
       <p class="lede">Use Scriptella when SQL and simple mappings do most of the work and you can replay a failed load. Use Spring Batch when you want persisted job history, checkpoint-based restart, or Java processing and Spring services inside the job.</p>
 
       <h2>The same CSV-to-PostgreSQL import</h2>

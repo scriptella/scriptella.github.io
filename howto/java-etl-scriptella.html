@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://scriptella.org/howto/java-etl-scriptella.html">
   <meta property="og:title" content="ETL in Java: SQL-Based Data Pipelines with Scriptella | Scriptella">
   <meta property="og:description" content="Compare Java ETL approaches and build a SQL-based CSV to PostgreSQL pipeline with Scriptella.">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="article">
   <meta property="og:site_name" content="Scriptella">
   <meta property="og:url" content="https://scriptella.org/howto/java-etl-scriptella.html">
   <meta property="og:image" content="https://scriptella.org/images/scriptella-og.jpg">
@@ -20,6 +20,29 @@
   <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
   <meta name="twitter:title" content="ETL in Java: SQL-Based Data Pipelines with Scriptella | Scriptella">
   <meta name="twitter:description" content="Compare Java ETL approaches and build a SQL-based CSV to PostgreSQL pipeline with Scriptella.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://scriptella.org/howto/java-etl-scriptella.html#article",
+    "url": "https://scriptella.org/howto/java-etl-scriptella.html",
+    "mainEntityOfPage": "https://scriptella.org/howto/java-etl-scriptella.html",
+    "headline": "ETL in Java: SQL-Based Data Pipelines with Scriptella",
+    "description": "Compare Java ETL approaches and build a SQL-based CSV to PostgreSQL pipeline with Scriptella.",
+    "author": {
+      "@type": "Person",
+      "@id": "https://scriptella.org/support.html#ted-kupolov",
+      "name": "Ted Kupolov",
+      "url": "https://scriptella.org/support.html#ted-kupolov"
+    },
+    "about": {
+      "@id": "https://scriptella.org/#software",
+      "@type": "SoftwareApplication",
+      "name": "Scriptella",
+      "url": "https://scriptella.org/"
+    }
+  }
+  </script>
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -75,6 +98,7 @@
 
     <article class="page-content">
       <h1>ETL in Java: SQL-Based Data Pipelines with Scriptella</h1>
+      <p>By <a rel="author" href="../support.html#ted-kupolov">Ted Kupolov</a></p>
       <p>Moving data between databases, importing CSV files, or transforming records is a common task in Java applications. The question is often not how to perform the transformation, but how much infrastructure you need around it.</p>
       <p>You can write custom JDBC code, use a lightweight ETL tool, or adopt a batch-processing framework. Each approach has its place.</p>
       <p>This guide compares those options and demonstrates how <a href="https://scriptella.org/">Scriptella</a>, an open-source Java ETL tool, handles SQL-based data pipelines without requiring a separate ETL server or visual designer.</p>
