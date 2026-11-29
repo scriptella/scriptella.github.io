@@ -779,6 +779,16 @@ figcaption {
   margin: 0;
 }
 
+.byline {
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.byline a:not(:hover) {
+  color: inherit;
+}
+
 .lede {
   max-width: 60ch;
   color: var(--text-secondary);
