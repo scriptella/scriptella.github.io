@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
   <script src="../theme.js"></script>
-  <link rel="stylesheet" href="../style.css?v=20261022">
+  <link rel="stylesheet" href="../style.css?v=20261129">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -125,7 +125,7 @@
         <h2>Introduction</h2>
         <p>Scriptella is a Java-based ETL and script execution tool. Its primary scripting language is ordinary SQL executed through JDBC. Other providers add non-JDBC data sources and scripting languages, allowing one ETL file to combine them.</p>
         <figure>
-          <img class="image-on-white" src="../images/reference/intro.png" alt="Overview of the Scriptella execution model">
+          <img class="image-on-white" src="../images/reference/intro.png" width="680" height="328" alt="Overview of the Scriptella execution model">
           <figcaption>Connections expose data sources; queries read rows and make their values available to nested scripts.</figcaption>
         </figure>
         <p>A typical ETL process collects data from one or more sources and loads it into other sources, optionally transforming values along the way. Scriptella provides three basic elements:</p>
@@ -139,7 +139,7 @@
         </dl>
         <p>Queries work like <em>for each</em> statements. They iterate through rows (such as JDBC result-set rows, LDAP entries, XML elements, or regular-expression matches) and expose each row's columns or attributes as variables to nested elements.</p>
         <figure>
-          <img src="../images/reference/example1.png" alt="Example of values flowing from a query into a nested script">
+          <img src="../images/reference/example1.png" width="980" height="601" alt="Example of values flowing from a query into a nested script">
         </figure>
 
         <section id="When+to+use">
@@ -707,7 +707,7 @@ executor.execute();</code></pre>
 executor.execute();</code></pre>
         <p>By default, MBeans are registered with the platform MBean server. The JDK's <code>jconsole</code> tool can monitor and manage local or appropriately configured remote JVMs.</p>
         <figure>
-          <img src="../images/reference/jmxconsole.png" alt="JConsole monitoring a Scriptella ETL operation">
+          <img src="../images/reference/jmxconsole.png" width="795" height="590" loading="lazy" alt="JConsole monitoring a Scriptella ETL operation">
           <figcaption>Scriptella ETL attributes and operations exposed in JConsole.</figcaption>
         </figure>
 

@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="favicon-192.png">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261022">
+  <link rel="stylesheet" href="style.css?v=20261129">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,9 +79,10 @@
           </button>
           <span class="copy-code__status visually-hidden" data-copy-status aria-live="polite"></span>
         </div>
-        <p>The installer places Scriptella under <code>${HOME}/.local/scriptella</code>. It either adds <code>${HOME}/.local/scriptella/bin</code> to an existing startup file or prints the exact PATH command to add manually. The guaranteed command is the packaged <code>scriptella.sh</code> launcher:</p>
-        <pre><code>scriptella.sh path/to/file.etl.xml</code></pre>
-        <p>The installer does not install Java; Scriptella requires Java 17 or newer. It is pinned to the published 1.7.0 archive and checksum. When the installer updates a startup file, start a new shell or reload that file before using <code>scriptella.sh</code>.</p>
+        <p>The installer verifies the pinned archive checksum and installs Scriptella under <code>${HOME}/.local/scriptella</code>. If it updates your shell startup file, open a new shell. Otherwise, follow the PATH instructions it prints.</p>
+        <p>Verify the installation:</p>
+        <pre><code>scriptella.sh --version</code></pre>
+        <p><a href="tutorial.html#first-job">Turn two CSV rows into a SQL file.</a> No database setup required.</p>
       </section>
 
       <section id="manual-installation">

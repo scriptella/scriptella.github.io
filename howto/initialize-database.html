@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
   <script src="../theme.js"></script>
-  <link rel="stylesheet" href="../style.css?v=20261022">
+  <link rel="stylesheet" href="../style.css?v=20261129">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -97,7 +97,7 @@
           <li>Small and medium projects whose customer-run deployment needs to stay simple.</li>
         </ul>
         <figure>
-          <img src="../images/howto/db-auto-init.png" alt="Flowchart of automatic database initialization and upgrade">
+          <img src="../images/howto/db-auto-init.png" width="463" height="479" alt="Flowchart of automatic database initialization and upgrade">
           <figcaption>A metadata table records whether the schema exists and which application build it supports.</figcaption>
         </figure>
         <p>The <code>Metainf</code> table acts as the initialization flag and can also store a database model or application version. Projects that never upgrade an existing schema can omit it.</p>
@@ -114,7 +114,7 @@
 
         <section id="Database+Schema+Initialization+Script">
           <h3>1. Create the database initialization ETL</h3>
-          <img src="../images/howto/imagedb-schema.png" alt="ImageDB schema containing an image table">
+          <img src="../images/howto/imagedb-schema.png" width="400" height="94" alt="ImageDB schema containing an image table">
           <p>The ImageDB model contains only one table, but its vendor-specific large-object types and binary content make a portable setup script useful. The following ETL creates a metadata table, chooses a vendor-specific schema, loads data, and leaves a place for later upgrades:</p>
           <pre><code class="language-xml">&lt;!DOCTYPE etl SYSTEM "http://scriptella.org/dtd/etl.dtd"&gt;
 &lt;etl&gt;
