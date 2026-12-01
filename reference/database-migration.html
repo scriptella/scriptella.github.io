@@ -53,12 +53,13 @@
 
     <article class="page-content">
       <h1>Database migration</h1>
-      <p class="lede">Inspect a JDBC database or generate editable Scriptella ETL to copy data between databases. These commands require Scriptella 1.8.0.</p>
+      <p class="lede">Inspect a JDBC database, generate target schema SQL and generate editable Scriptella ETL to copy data. These commands require Scriptella 1.8.0.</p>
 
       <nav class="on-this-page" aria-label="On this page">
         <h2>On this page</h2>
         <ul>
           <li><a href="#inspect">Inspect a database</a></li>
+          <li><a href="#create-schema">Generate target schema SQL</a></li>
           <li><a href="#create-migration">Generate a migration</a></li>
           <li><a href="#flexible">Run and resume flexible migrations</a></li>
           <li><a href="#compatibility">Database compatibility</a></li>
@@ -78,9 +79,26 @@
         <p>The snapshot excludes row data, JDBC URLs, credentials and raw connection properties. Review object names and SQL default expressions before sharing. The snapshot reflects metadata reported by the JDBC driver, which may omit details such as generated expressions or conflate native types.</p>
       </section>
 
+      <section id="create-schema">
+        <h2>Generate target schema SQL</h2>
+        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL or MariaDB. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
+        <pre><code>scriptella.sh create-schema \
+  --source jdbc:postgresql://localhost/old --source-user app \
+  --source-password-env SOURCE_PASSWORD --source-schema public \
+  --include customers --include orders --dialect mariadb --output schema.sql</code></pre>
+        <ul>
+          <li>Choose <code>--dialect postgresql</code> or <code>--dialect mariadb</code>. If omitted, the command uses the source dialect when supported. For other sources, specify the target dialect.</li>
+          <li>Use <code>--source-catalog</code> and <code>--source-schema</code> to override the current JDBC scope. The same literal <code>--include</code> and <code>--exclude</code> rules as <a href="#inspect">inspection</a> apply.</li>
+          <li>Choose a new <code>--output</code> path. Table names are quoted and unqualified. If distinct source tables would share a target name, generation fails. Select the destination database and schema in your SQL client when applying the file.</li>
+        </ul>
+        <p>Common schemas with supported column types, dimensions, nullability, primary keys and foreign keys can often be applied as generated. Foreign keys are added after the tables, so the SQL can create cyclic references.</p>
+        <p>Read the review diagnostics on stderr and in the SQL header before applying the script. Unmatched selections, excluded parents, lossy conversions and limited JDBC metadata can require edits. Check defaults, identity and generated columns, indexes and other database-specific objects separately.</p>
+        <p>Exit status <code>0</code> means SQL was written or help was displayed. Status <code>1</code> covers inspection, rendering and output failures. Status <code>3</code> indicates invalid arguments. See <code>create-schema --help</code> for the available options.</p>
+      </section>
+
       <section id="create-migration">
         <h2>Generate a migration</h2>
-        <p>Create the target tables separately and put both JDBC drivers in <code>lib/</code>. <code>create-migration</code> reads live JDBC metadata and writes ETL artifacts. Apply schema changes and run the ETL as separate operations.</p>
+        <p>Provision the target tables with <a href="#create-schema">generated SQL</a> or an existing schema, and put both JDBC drivers in <code>lib/</code>. <code>create-migration</code> reads live JDBC metadata and writes ETL artifacts. Apply schema changes and run the ETL as separate operations.</p>
         <pre><code>scriptella.sh create-migration \
   --source jdbc:postgresql://localhost/old --source-user app \
   --source-password-env SOURCE_PASSWORD \
@@ -120,7 +138,7 @@
         <h2>Database compatibility</h2>
         <p>Scriptella 1.8.0 was validated on live PostgreSQL 17.11 and MariaDB 11.8.8 fixtures.</p>
         <ul>
-          <li>Simple migration passed in both directions, from PostgreSQL to MariaDB and from MariaDB to PostgreSQL.</li>
+          <li>Schema generation and simple migration passed in all four same- and cross-dialect directions.</li>
           <li>Flexible execution and recovery passed from PostgreSQL to MariaDB.</li>
         </ul>
         <p>Other JDBC databases use best-effort metadata discovery and generic SQL in one catalog per endpoint. Review the generated qualifiers and connection catalog before attempting execution.</p>

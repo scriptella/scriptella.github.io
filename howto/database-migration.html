@@ -55,7 +55,7 @@
 
     <article class="page-content">
       <h1>Migrate PostgreSQL data to MariaDB</h1>
-      <p class="lede">Generate an ETL from two live databases, edit the SQL, and verify the transferred rows. Requires Scriptella 1.8.0.</p>
+      <p class="lede">Generate and apply the MariaDB schema, customize the migration ETL, and verify the transferred rows. Requires Scriptella 1.8.0.</p>
       <p>See the <a href="../reference/database-migration.html">migration reference</a> for all workflows, configuration and compatibility limits.</p>
 
       <h2 id="fixture">Start the fixture databases</h2>
@@ -67,7 +67,7 @@ docker run -d --name scriptella-demo-pg -p 127.0.0.1:55432:5432 \
 docker run -d --name scriptella-demo-ma -p 127.0.0.1:53306:3306 \
   -e MARIADB_DATABASE=demo -e MARIADB_USER=demo -e MARIADB_PASSWORD="$TARGET_PASSWORD" \
   -e MARIADB_RANDOM_ROOT_PASSWORD=1 mariadb:11.8.8</code></pre>
-      <p>Wait until both readiness commands succeed, then create the tables and seed the source. The target starts empty.</p>
+      <p>Wait until both readiness commands succeed, then create and seed the source tables. The target starts empty.</p>
       <pre><code>docker exec scriptella-demo-pg pg_isready -h 127.0.0.1 -U demo -d demo
 docker exec scriptella-demo-ma healthcheck.sh --connect --innodb_initialized</code></pre>
       <pre><code id="load-fixtures">docker exec -i scriptella-demo-pg psql -v ON_ERROR_STOP=1 -U demo -d demo &lt;&lt;'SQL'
@@ -79,23 +79,21 @@ CREATE TABLE a_purchase (
 );
 INSERT INTO z_customer VALUES (1, 'Ada'), (2, 'Lin');
 INSERT INTO a_purchase VALUES (10, 2, 0.00), (11, 1, 12.35), (12, 2, 99.99);
-SQL
-
-docker exec -i -e MYSQL_PWD="$TARGET_PASSWORD" scriptella-demo-ma \
-  mariadb -udemo demo &lt;&lt;'SQL'
-CREATE TABLE z_customer (id integer PRIMARY KEY, name varchar(40) NOT NULL) ENGINE=InnoDB;
-CREATE TABLE a_purchase (
-    id integer PRIMARY KEY,
-    customer_id integer NOT NULL,
-    amount decimal(8,2) NOT NULL,
-    FOREIGN KEY (customer_id) REFERENCES z_customer(id)
-) ENGINE=InnoDB;
 SQL</code></pre>
+
+      <h2 id="schema">Generate and apply the target schema</h2>
+      <p>Generate MariaDB SQL from the live PostgreSQL metadata. The <a href="../reference/database-migration.html#create-schema">schema generation command</a> needs no target connection.</p>
+      <pre><code id="generate-schema">export SOURCE_URL=jdbc:postgresql://127.0.0.1:55432/demo
+scriptella.sh create-schema \
+  --source "$SOURCE_URL" --source-user demo --source-password-env SOURCE_PASSWORD \
+  --dialect mariadb --output schema.sql</code></pre>
+      <p>Review <code>schema.sql</code> and any diagnostics. This fixture's SQL creates both tables and their foreign key and applies without edits. The generated table names are unqualified, so select the target database when applying the file.</p>
+      <pre><code id="apply-schema">docker exec -i -e MYSQL_PWD="$TARGET_PASSWORD" scriptella-demo-ma \
+  mariadb -udemo demo &lt; schema.sql</code></pre>
 
       <h2 id="simple">Generate and edit a simple migration</h2>
       <p>Use the live endpoints to generate the file. The customer load comes first because purchases refer to customers. Review the description and generated SELECT and INSERT statements.</p>
-      <pre><code id="generate-simple">export SOURCE_URL=jdbc:postgresql://127.0.0.1:55432/demo
-export TARGET_URL=jdbc:mariadb://127.0.0.1:53306/demo
+      <pre><code id="generate-simple">export TARGET_URL=jdbc:mariadb://127.0.0.1:53306/demo
 scriptella.sh create-migration \
   --source "$SOURCE_URL" --source-user demo --source-password-env SOURCE_PASSWORD \
   --target "$TARGET_URL" --target-user demo --target-password-env TARGET_PASSWORD \
