@@ -63,6 +63,7 @@
           <li><a href="#create-migration">Generate a migration</a></li>
           <li><a href="#flexible">Run and resume flexible migrations</a></li>
           <li><a href="#h2">Migrate an H2 database</a></li>
+          <li><a href="#oracle">Migrate an Oracle database</a></li>
           <li><a href="#compatibility">Database compatibility</a></li>
         </ul>
       </nav>
@@ -77,19 +78,19 @@
         <p>Export the password variable before running the command. Choose a new output file. <code>--catalog</code> and <code>--schema</code> override the connection's current scope where supported. Repeat <code>--include NAME</code> and <code>--exclude NAME</code> to select literal, case-sensitive table names. Exclusions win. Use the equals form, such as <code>--include=-events</code>, for a name starting with a hyphen.</p>
         <h3 id="schema-json">Portable schema JSON</h3>
         <p>The UTF-8 JSON contains an integer <code>formatVersion</code> (currently <code>1</code>), a <code>source</code> dialect, <code>tables</code> and <code>diagnostics</code>. Table entries identify their catalog, schema and name, and describe ordered columns, normalized and native JDBC types, primary keys and foreign keys. Foreign keys can refer to tables outside the selection. Unavailable metadata can appear as <code>null</code>.</p>
-        <p>H2 snapshots use the <code>h2</code> dialect. The version 1 reader still accepts snapshots with the <code>generic</code> dialect.</p>
+        <p>H2 and Oracle snapshots use the <code>h2</code> and <code>oracle</code> dialects. The version 1 reader still accepts snapshots with the <code>generic</code> dialect.</p>
         <p>The snapshot excludes row data, JDBC URLs, credentials and raw connection properties. Review object names and SQL default expressions before sharing. The snapshot reflects metadata reported by the JDBC driver, which may omit details such as generated expressions or conflate native types.</p>
       </section>
 
       <section id="create-schema">
         <h2>Generate target schema SQL</h2>
-        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL, MariaDB or H2. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
+        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL, MariaDB, H2 or Oracle. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
         <pre><code>scriptella.sh create-schema \
   --source jdbc:postgresql://localhost/old --source-user app \
   --source-password-env SOURCE_PASSWORD --source-schema public \
   --include customers --include orders --dialect mariadb --output schema.sql</code></pre>
         <ul>
-          <li>Choose <code>--dialect postgresql</code>, <code>--dialect mariadb</code> or <code>--dialect h2</code>. If omitted, the command uses the source dialect when supported. For other sources, specify the target dialect.</li>
+          <li>Choose <code>--dialect postgresql</code>, <code>--dialect mariadb</code>, <code>--dialect h2</code> or <code>--dialect oracle</code>. If omitted, the command uses the source dialect when supported. For other sources, specify the target dialect.</li>
           <li>Use <code>--source-catalog</code> and <code>--source-schema</code> to override the current JDBC scope. The same literal <code>--include</code> and <code>--exclude</code> rules as <a href="#inspect">inspection</a> apply.</li>
           <li>Choose a new <code>--output</code> path. Table names are quoted and unqualified. If distinct source tables would share a target name, generation fails. Select the destination database and schema in your SQL client when applying the file.</li>
         </ul>
@@ -152,14 +153,23 @@ scriptella.sh create-migration --source jdbc:h2:file:./source --source-user sa \
         <p>Review the intended identity mode and synchronize standalone sequences manually. Cross-engine H2 migrations are best-effort. SQLite DDL generation is deferred.</p>
       </section>
 
+      <section id="oracle">
+        <h2>Migrate an Oracle database</h2>
+        <p>Install the Oracle JDBC Thin driver in <code>lib/</code> and use <code>oracle.jdbc.OracleDriver</code> in the ETL properties. Install the PostgreSQL JDBC driver for cross-engine runs. Simple mode was validated for Oracle to Oracle, Oracle to PostgreSQL and PostgreSQL to Oracle with Oracle Free 23.26.2, ojdbc17 23.26.3.0.0, PostgreSQL 17.11 and pgjdbc 42.7.13. Flexible rollback and retry were validated in both Oracle-target directions.</p>
+        <p>Select one Oracle schema using its exact JDBC spelling, typically uppercase. Apply the reviewed <code>create-schema --dialect oracle</code> output as the target schema owner with a tablespace quota, <code>CREATE TABLE</code> and, for identities, <code>CREATE SEQUENCE</code>. Generate ETLs against the provisioned target. Apply schema DDL and flexible <code>setup-progress.sql</code> separately before loading because Oracle commits implicitly around DDL.</p>
+        <p>The scope covers ordinary scalar columns, literal text and numeric defaults, primary keys and foreign keys to primary keys. Oracle DATE becomes PostgreSQL <code>TIMESTAMP(0)</code> to preserve the time of day. Check character byte ceilings, BYTE versus CHAR semantics, padding, empty strings becoming NULL and the range of unbounded numerics. Review unsupported FK actions and computed definitions. Comprehensive LOB behavior, advanced types, PL/SQL, triggers and partitioning remain outside the certified scope.</p>
+        <p>Generated Oracle <code>BY DEFAULT</code> identities allow explicit IDs. Adjust the counter before generating new IDs after the load. On PostgreSQL, an Oracle <code>NUMBER(38,0)</code> identity key becomes <code>NUMERIC(38,0)</code> with explicit values. Configure automatic generation manually if needed.</p>
+      </section>
+
       <section id="compatibility">
         <h2>Database compatibility</h2>
-        <p>Scriptella 1.8.0 was validated on live PostgreSQL 17.11 and MariaDB 11.8.8 fixtures.</p>
+        <p>Scriptella 1.8.0 was validated on these migration workflows.</p>
         <ul>
-          <li>Schema generation and simple migration passed in all four same- and cross-dialect directions.</li>
-          <li>Flexible execution and recovery passed from PostgreSQL to MariaDB.</li>
+          <li><strong>PostgreSQL 17.11 and MariaDB 11.8.8:</strong> Schema generation and simple migration passed in all four same- and cross-engine directions. Flexible execution and recovery passed from PostgreSQL to MariaDB.</li>
+          <li><strong><a href="#h2">H2 2.4.240</a>:</strong> Schema generation, simple migration and flexible recovery passed for H2 to H2 in regular mode.</li>
+          <li><strong><a href="#oracle">Oracle Free 23.26.2</a>:</strong> Schema generation and simple migration passed for Oracle to Oracle, Oracle to PostgreSQL and PostgreSQL to Oracle on the documented scalar scope. Flexible rollback and retry passed in both Oracle-target directions.</li>
         </ul>
-        <p>Other JDBC databases use best-effort metadata discovery and generic SQL in one catalog per endpoint. Review the generated qualifiers and connection catalog before attempting execution.</p>
+        <p>For other JDBC databases, metadata discovery and generic SQL are best-effort, with one catalog per endpoint. Review the generated qualifiers and connection catalog before attempting execution.</p>
         <p>Review type conversions, sizes, precision and nullability. If the ETL supplies identity values, verify explicit inserts are allowed and adjust sequence state if needed. Generated columns, unresolved required target columns, excluded or missing parents, and foreign-key cycles can require changes to mappings, selection or load order.</p>
         <p>Scriptella 1.8.0 retires DataMigrator generation in the CLI and Ant. Use <code>create-migration</code> for new templates. Previously generated ETL files still run with their original connection configuration. Use 1.7.0 if you need the original generator.</p>
       </section>
