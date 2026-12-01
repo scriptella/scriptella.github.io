@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database migration | Scriptella</title>
+  <meta name="description" content="Inspect JDBC schemas and generate editable Scriptella ETL for database migration.">
+  <link rel="canonical" href="https://scriptella.org/reference/database-migration.html">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="../favicon-192.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../style.css?v=20261129">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <div class="site-header__inner">
+        <a class="site-logo" href="../index.html" aria-label="Scriptella home">
+          <img class="site-logo__dark" src="../images/scriptella-logo.svg" width="190" height="38" alt="Scriptella">
+          <img class="site-logo__light" src="../images/scriptella-logo-light.svg" width="190" height="38" alt="Scriptella">
+        </a>
+        <ul>
+          <li><a href="../reference/index.html" aria-current="true">Documentation</a></li>
+          <li><a href="../tutorial.html">Tutorial</a></li>
+          <li><a href="../installation.html">Install</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+        </ul>
+        <div class="header-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-current="system" aria-label="Color theme: System. Switch to Light." title="System theme: switch to Light">
+          <span class="visually-hidden">Change color theme</span>
+        </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-shell docs-layout">
+    <nav class="docs-nav" aria-label="Documentation navigation">
+      <h2>Documentation</h2>
+      <ul>
+        <li><a href="../reference/index.html">Reference</a></li>
+        <li><a href="../reference/drivers.html">Drivers</a></li>
+        <li><a href="../reference/database-migration.html" aria-current="page">Database migration</a></li>
+        <li><a href="../howto/index.html">Guides</a></li>
+        <li><a href="../faq.html">FAQ</a></li>
+        <li><a href="../docs/api/index.html">API documentation</a></li>
+        <li><a href="../docs/dtd/index.html">DTD documentation</a></li>
+      </ul>
+    </nav>
+
+    <article class="page-content">
+      <h1>Database migration</h1>
+      <p class="lede">Inspect a JDBC database or generate editable Scriptella ETL to copy data between databases. These commands require Scriptella 1.8.0.</p>
+
+      <nav class="on-this-page" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#inspect">Inspect a database</a></li>
+          <li><a href="#create-migration">Generate a migration</a></li>
+          <li><a href="#flexible">Run and resume flexible migrations</a></li>
+          <li><a href="#compatibility">Database compatibility</a></li>
+        </ul>
+      </nav>
+      <p>Follow the <a href="../howto/database-migration.html">PostgreSQL-to-MariaDB walkthrough</a> to generate, customize, execute and verify a migration.</p>
+
+      <section id="inspect">
+        <h2>Inspect a database</h2>
+        <p><code>inspect</code> exports a standalone schema snapshot for documentation, schema comparison and tooling. Place the JDBC driver JAR in the Scriptella distribution's <code>lib/</code> directory and use <code>scriptella.sh</code> or <code>scriptella.bat</code>.</p>
+        <pre><code>scriptella.sh inspect \
+  --url jdbc:postgresql://localhost/app --user app \
+  --password-env SOURCE_PASSWORD --schema public --output schema.json</code></pre>
+        <p>Export the password variable before running the command. Choose a new output file. <code>--catalog</code> and <code>--schema</code> override the connection's current scope where supported. Repeat <code>--include NAME</code> and <code>--exclude NAME</code> to select literal, case-sensitive table names. Exclusions win. Use the equals form, such as <code>--include=-events</code>, for a name starting with a hyphen.</p>
+        <h3 id="schema-json">Portable schema JSON</h3>
+        <p>The UTF-8 JSON contains an integer <code>formatVersion</code> (currently <code>1</code>), a <code>source</code> dialect, <code>tables</code> and <code>diagnostics</code>. Table entries identify their catalog, schema and name, and describe ordered columns, normalized and native JDBC types, primary keys and foreign keys. Foreign keys can refer to tables outside the selection. Unavailable metadata can appear as <code>null</code>.</p>
+        <p>The snapshot excludes row data, JDBC URLs, credentials and raw connection properties. Review object names and SQL default expressions before sharing. The snapshot reflects metadata reported by the JDBC driver, which may omit details such as generated expressions or conflate native types.</p>
+      </section>
+
+      <section id="create-migration">
+        <h2>Generate a migration</h2>
+        <p>Create the target tables separately and put both JDBC drivers in <code>lib/</code>. <code>create-migration</code> reads live JDBC metadata and writes ETL artifacts. Apply schema changes and run the ETL as separate operations.</p>
+        <pre><code>scriptella.sh create-migration \
+  --source jdbc:postgresql://localhost/old --source-user app \
+  --source-password-env SOURCE_PASSWORD \
+  --target jdbc:mariadb://localhost/new --target-user app \
+  --target-password-env TARGET_PASSWORD \
+  --output migrate.etl.xml</code></pre>
+        <ul>
+          <li>Use <code>--source-catalog</code>, <code>--source-schema</code>, <code>--target-catalog</code> and <code>--target-schema</code> to select a scope, or let JDBC supply the current scope. The same <code>--include</code> and <code>--exclude</code> rules apply to source tables.</li>
+          <li>Exact names take precedence. The generator reports unique case-insensitive matches, omissions and other review notes in the launcher output and generated ETL. It orders matched tables by target foreign keys.</li>
+          <li>Exit status <code>0</code> means generation succeeded and review items may remain. Status <code>1</code> covers generation failures such as no usable loads or an occupied output path. Status <code>3</code> indicates invalid arguments. Use <code>create-migration --help</code> for the full option list.</li>
+          <li>Omit <code>--target</code> to draft a template from the source metadata alone. Configure the real target and review its SQL qualifiers before execution. Offline JSON and mixed live/JSON migration inputs are outside the 1.8.0 command scope.</li>
+        </ul>
+        <h3 id="simple">Simple mode</h3>
+        <p>The default mode writes one ETL with the table loads in dependency order. Insert the following after the generated description and before the first connection, then fill in the <code>source.*</code> and <code>target.*</code> runtime properties shown in the <a href="../howto/database-migration.html#simple">walkthrough</a>.</p>
+        <pre><code class="language-xml">&lt;properties&gt;
+    &lt;include href="migration.properties"/&gt;
+&lt;/properties&gt;</code></pre>
+        <p>Keep credentials out of JDBC URLs and version control. Runtime properties can use <code>${env.SOURCE_PASSWORD}</code> and <code>${env.TARGET_PASSWORD}</code>. The generation-time <code>--source-password-env</code> and <code>--target-password-env</code> arguments take environment variable names.</p>
+        <p>Review mappings and constraints before running <code>scriptella.sh migrate.etl.xml</code>. Edit source projections and filters or target statements directly. Preserve the generated projection aliases used by target parameter bindings. Configure JDBC batching with <code>statement.batchSize</code> in the target connection body.</p>
+      </section>
+
+      <section id="flexible">
+        <h2>Run and resume flexible migrations</h2>
+        <p>Add <code>--mode flexible</code> and set <code>--output</code> to a new directory. The directory contains numbered ETLs, <code>migration.properties</code>, <code>setup-progress.sql</code>, <code>run-migration.sh</code> and a README listing the migration and step IDs.</p>
+        <ol>
+          <li>Fill in the runtime properties and apply <code>setup-progress.sql</code> on the target. The default table is <code>scriptella_migration_progress</code>. Use <code>--progress-table</code> to change its name and <code>--progress-schema</code> or <code>--progress-catalog</code> to qualify it, as supported by the target.</li>
+          <li>Run <code>sh migration/run-migration.sh</code> with <code>scriptella.sh</code> on PATH or its absolute path in the <code>SCRIPTELLA</code> environment variable. Individual ETLs can also run through the launcher once their prerequisites are satisfied.</li>
+          <li>After a failure, fix its cause and rerun the same shell command. The runner stops at the first failed step. On restart, the completion check skips steps with committed markers for the same migration ID and step ID.</li>
+        </ol>
+        <p>Keep source data stable for the migration and retries. Use one active runner per migration ID, including direct step invocations. Keep the completion check first and the business inserts and completion write in the same target transaction. Use transactional tables and avoid autocommit, intermediate commits or DDL that can commit implicitly.</p>
+        <p>Generation assigns a fresh migration ID by default. Use <code>--migration-id ID</code> when deliberately regenerating the same migration for the same target and progress table. IDs accept 1–64 lowercase ASCII letters, digits, underscores and hyphens. Step IDs identify qualified table pairs and survive renumbering.</p>
+        <h3 id="manual-reset">Reset a completed step</h3>
+        <p>Stop execution and identify the affected steps and downstream dependencies. Restore their business rows to a state safe for replay, handling dependent rows first. In the same target transaction where supported, delete only the corresponding progress rows using both <code>migration_id</code> and <code>step_id</code> from the generated README. Resume in dependency order. Deleting a marker alone can replay inserts over existing rows.</p>
+      </section>
+
+      <section id="compatibility">
+        <h2>Database compatibility</h2>
+        <p>Scriptella 1.8.0 was validated on live PostgreSQL 17.11 and MariaDB 11.8.8 fixtures.</p>
+        <ul>
+          <li>Simple migration passed in both directions, from PostgreSQL to MariaDB and from MariaDB to PostgreSQL.</li>
+          <li>Flexible execution and recovery passed from PostgreSQL to MariaDB.</li>
+        </ul>
+        <p>Other JDBC databases use best-effort metadata discovery and generic SQL in one catalog per endpoint. Review the generated qualifiers and connection catalog before attempting execution.</p>
+        <p>Review type conversions, sizes, precision and nullability. If the ETL supplies identity values, verify explicit inserts are allowed and adjust sequence state if needed. Generated columns, unresolved required target columns, excluded or missing parents, and foreign-key cycles can require changes to mappings, selection or load order.</p>
+        <p>Scriptella 1.8.0 retires DataMigrator generation in the CLI and Ant. Use <code>create-migration</code> for new templates. Previously generated ETL files still run with their original connection configuration. Use 1.7.0 if you need the original generator.</p>
+      </section>
+
+      <!-- GitHub star prompt: keep in sync with github-prompt.html -->
+      <aside class="github-prompt" aria-label="Support Scriptella">
+        <p>Scriptella useful? <a href="https://github.com/scriptella/scriptella-etl">Star it on GitHub</a> to help others discover it.</p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Scriptella</strong> · Licensed under the Apache License, Version 2.0.</p>
+      <p class="site-footer__credit">Built by <a class="pvrlabs-wordmark" href="https://pvrlabs.xyz" aria-label="PVR Labs"><span class="pvrlabs-wordmark__accent">PVR</span><span class="pvrlabs-wordmark__light">Labs</span></a></p>
+      <nav aria-label="Footer navigation">
+        <ul>
+          <li><a href="../reference/index.html">Documentation</a></li>
+          <li><a href="../faq.html">FAQ</a></li>
+          <li><a href="../docs/api/index.html">API Docs</a></li>
+          <li><a href="../docs/dtd/index.html">DTD Reference</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+          <li><a href="../benchmarks.html">Benchmarks</a></li>
+          <li><a href="../changes.html">Change History</a></li>
+          <li><a href="../license.html">License</a></li>
+          <li><a href="../support.html">Support</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <!-- StatCounter: existing Scriptella project configuration -->
+  <script>
+    var sc_project = 10775960;
+    var sc_invisible = 1;
+    var sc_security = "53eaed1c";
+  </script>
+  <script defer src="https://secure.statcounter.com/counter/counter.js"></script>
+  <!-- End StatCounter -->
+</body>
+</html>

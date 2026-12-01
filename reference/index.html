@@ -55,6 +55,7 @@
       <ul>
         <li><a href="index.html" aria-current="page">Reference</a></li>
         <li><a href="drivers.html">Drivers</a></li>
+        <li><a href="database-migration.html">Database migration</a></li>
         <li><a href="../howto/index.html">Guides</a></li>
         <li><a href="../faq.html">FAQ</a></li>
         <li><a href="../docs/api/index.html">API documentation</a></li>
@@ -70,6 +71,10 @@
         <h2 id="documentation-directory-title">Documentation and help</h2>
         <p>Choose a starting point or jump directly to the detailed technical references.</p>
         <div class="link-grid">
+          <div class="link-card">
+            <h3><a href="database-migration.html">Database migration</a></h3>
+            <p>Inspect JDBC schemas and generate editable ETL for database-to-database migrations.</p>
+          </div>
           <div class="link-card">
             <h3><a href="drivers.html">Drivers and providers</a></h3>
             <p>Databases, files, directories, scripting languages, and integration adapters supported by Scriptella.</p>
@@ -431,6 +436,7 @@ VALUES (?id, ?{file binaryPath}, ?{textfile textPath})</code></pre>
       <section id="Command+Line+Execution">
         <h2>Command-line execution</h2>
         <p>After following the <a href="#INSTALLATION">installation instructions</a>, run <code>scriptella.sh</code> (or <code>scriptella.bat</code> on Windows) with no file arguments to execute <code>etl.xml</code> in the current directory. The launcher adds every JAR in <code>SCRIPTELLA_DIR/lib</code> to the ETL classpath.</p>
+        <p>Use <a href="database-migration.html#inspect"><code>inspect</code></a> to export JDBC schema metadata and <a href="database-migration.html#create-migration"><code>create-migration</code></a> to generate editable migration ETL.</p>
         <p>You can also use the Java launcher when <code>scriptella.jar</code> is in the current directory:</p>
         <pre><code>java -jar scriptella.jar [options] [file1] [file2] ... [fileN]</code></pre>
         <aside class="warning" aria-label="Java launcher classpath warning"><strong>Important:</strong> <code>java -jar</code> does not automatically load JARs from <code>SCRIPTELLA_DIR/lib</code>. Declare additional driver libraries with each connection's <code>classpath</code> attribute when using this form.</aside>
@@ -450,7 +456,7 @@ VALUES (?id, ?{file binaryPath}, ?{textfile textPath})</code></pre>
                 <tr><td><code>--check</code></td><td>Experimentally load and statically check ETL configuration without opening configured connections or executing scripts and queries.</td></tr>
                 <tr><td><code>--no-stat</code></td><td>Disable statistics collection to reduce overhead.</td></tr>
                 <tr><td><code>--no-jmx</code></td><td>Disable JMX MBean registration.</td></tr>
-                <tr><td><code>--template</code>, <code>-t</code></td><td>Create an <code>etl.xml</code> template in the current directory.</td></tr>
+                <tr><td><code>--template</code>, <code>-t</code></td><td>Run <code>scriptella.sh --template</code> to create the default <code>etl.xml</code> template in the current directory.</td></tr>
               </tbody>
             </table>
           </div>
@@ -667,7 +673,7 @@ executor.execute();</code></pre>
               <table>
                 <thead><tr><th>Attribute</th><th>Description</th><th>Required</th></tr></thead>
                 <tbody>
-                  <tr><td><code>name</code></td><td>Template name. Omitting it generates the default quick-start ETL.</td><td>No.</td></tr>
+                  <tr><td><code>name</code></td><td>ETL template name.</td><td>Yes.</td></tr>
                   <tr><td><code>inheritAll</code></td><td>Pass Ant project properties to Scriptella.</td><td>No; defaults to <code>true</code>.</td></tr>
                   <tr><td><code>debug</code></td><td>Print debugging information.</td><td>No; defaults to <code>false</code>.</td></tr>
                   <tr><td><code>quiet</code></td><td>Suppress nonessential output.</td><td>No; defaults to <code>false</code>.</td></tr>
@@ -680,19 +686,12 @@ executor.execute();</code></pre>
             <p>This task has no nested elements.</p>
           </section>
           <span id="supported_templates" class="anchor-target" aria-hidden="true"></span>
+          <span id="Examples-N10532" class="anchor-target" aria-hidden="true"></span>
           <section id="Supported+Templates">
-            <h4>Supported templates</h4>
-            <ul>
-              <li><strong>Default</strong>: creates a simple ETL template for a quick start.</li>
-              <li><a href="../docs/api/scriptella/tools/template/DataMigrator.html"><strong>DataMigrator</strong></a>: creates a template for transferring data between tables in different databases.</li>
-            </ul>
-          </section>
-          <section id="Examples-N10532">
-            <h4>Examples</h4>
-            <p>Use <code>&lt;etl-template/&gt;</code> for the default template, or create a data-migration template using values from <code>etl.properties</code>:</p>
-            <pre><code class="language-xml">&lt;property file="etl.properties"/&gt;
-&lt;!-- Set driver, class, user, and password before this task. --&gt;
-&lt;etl-template name="DataMigrator"/&gt;</code></pre>
+            <h4>Database migration</h4>
+            <p>Scriptella 1.8.0 retires DataMigrator generation in Ant and the CLI. A legacy invocation fails with replacement guidance. Generate a migration from the CLI and execute it with the Ant <code>&lt;etl&gt;</code> task.</p>
+            <pre><code>scriptella.sh create-migration --source JDBC_URL --output etl.xml</code></pre>
+            <p>See <a href="database-migration.html#create-migration">migration generation</a> for the available options. Existing generated ETL files still run with the Ant <code>&lt;etl&gt;</code> task. Use Scriptella 1.7.0 for the original generator.</p>
           </section>
         </section>
       </section>
