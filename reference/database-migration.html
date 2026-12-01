@@ -62,6 +62,7 @@
           <li><a href="#create-schema">Generate target schema SQL</a></li>
           <li><a href="#create-migration">Generate a migration</a></li>
           <li><a href="#flexible">Run and resume flexible migrations</a></li>
+          <li><a href="#h2">Migrate an H2 database</a></li>
           <li><a href="#compatibility">Database compatibility</a></li>
         </ul>
       </nav>
@@ -76,18 +77,19 @@
         <p>Export the password variable before running the command. Choose a new output file. <code>--catalog</code> and <code>--schema</code> override the connection's current scope where supported. Repeat <code>--include NAME</code> and <code>--exclude NAME</code> to select literal, case-sensitive table names. Exclusions win. Use the equals form, such as <code>--include=-events</code>, for a name starting with a hyphen.</p>
         <h3 id="schema-json">Portable schema JSON</h3>
         <p>The UTF-8 JSON contains an integer <code>formatVersion</code> (currently <code>1</code>), a <code>source</code> dialect, <code>tables</code> and <code>diagnostics</code>. Table entries identify their catalog, schema and name, and describe ordered columns, normalized and native JDBC types, primary keys and foreign keys. Foreign keys can refer to tables outside the selection. Unavailable metadata can appear as <code>null</code>.</p>
+        <p>H2 snapshots use the <code>h2</code> dialect. The version 1 reader still accepts snapshots with the <code>generic</code> dialect.</p>
         <p>The snapshot excludes row data, JDBC URLs, credentials and raw connection properties. Review object names and SQL default expressions before sharing. The snapshot reflects metadata reported by the JDBC driver, which may omit details such as generated expressions or conflate native types.</p>
       </section>
 
       <section id="create-schema">
         <h2>Generate target schema SQL</h2>
-        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL or MariaDB. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
+        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL, MariaDB or H2. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
         <pre><code>scriptella.sh create-schema \
   --source jdbc:postgresql://localhost/old --source-user app \
   --source-password-env SOURCE_PASSWORD --source-schema public \
   --include customers --include orders --dialect mariadb --output schema.sql</code></pre>
         <ul>
-          <li>Choose <code>--dialect postgresql</code> or <code>--dialect mariadb</code>. If omitted, the command uses the source dialect when supported. For other sources, specify the target dialect.</li>
+          <li>Choose <code>--dialect postgresql</code>, <code>--dialect mariadb</code> or <code>--dialect h2</code>. If omitted, the command uses the source dialect when supported. For other sources, specify the target dialect.</li>
           <li>Use <code>--source-catalog</code> and <code>--source-schema</code> to override the current JDBC scope. The same literal <code>--include</code> and <code>--exclude</code> rules as <a href="#inspect">inspection</a> apply.</li>
           <li>Choose a new <code>--output</code> path. Table names are quoted and unqualified. If distinct source tables would share a target name, generation fails. Select the destination database and schema in your SQL client when applying the file.</li>
         </ul>
@@ -132,6 +134,22 @@
         <p>Generation assigns a fresh migration ID by default. Use <code>--migration-id ID</code> when deliberately regenerating the same migration for the same target and progress table. IDs accept 1–64 lowercase ASCII letters, digits, underscores and hyphens. Step IDs identify qualified table pairs and survive renumbering.</p>
         <h3 id="manual-reset">Reset a completed step</h3>
         <p>Stop execution and identify the affected steps and downstream dependencies. Restore their business rows to a state safe for replay, handling dependent rows first. In the same target transaction where supported, delete only the corresponding progress rows using both <code>migration_id</code> and <code>step_id</code> from the generated README. Resume in dependency order. Deleting a marker alone can replay inserts over existing rows.</p>
+      </section>
+
+      <section id="h2">
+        <h2>H2-to-H2 migration</h2>
+        <p>Put H2 JDBC 2.4.240 in <code>lib/</code> and use regular H2 mode. The example uses local databases in the default <code>PUBLIC</code> schema with user <code>sa</code> and an empty password.</p>
+        <pre><code>scriptella.sh inspect --url jdbc:h2:file:./source --user sa --output source.json
+scriptella.sh create-schema --source jdbc:h2:file:./source --source-user sa --output schema.sql
+# Review schema.sql before applying it.
+scriptella.sh execute-sql --no-substitution --url jdbc:h2:file:./target --user sa schema.sql
+scriptella.sh create-migration --source jdbc:h2:file:./source --source-user sa \
+  --target jdbc:h2:file:./target --target-user sa --output migrate.etl.xml</code></pre>
+        <p>Add the <a href="#simple">properties include</a> to the ETL, set the source and target drivers to <code>org.h2.Driver</code> in <code>migration.properties</code> and supply the JDBC URLs and credentials. Run the ETL and verify the target rows. For a resumable load into an empty target, use the <a href="#flexible">flexible workflow</a>.</p>
+        <p>The H2 dialect covers common signed numerics, booleans, sized character and binary columns, local temporal types, nullability, basic literal defaults, primary keys and foreign keys. Review diagnostics for UUID, JSON, arrays, large objects, time-zone types, generated expressions and expression defaults. Fractional <code>TIME</code> data needs a reviewed ETL projection.</p>
+        <p>JDBC reports both identity modes as auto-increment. Generated DDL uses <code>GENERATED BY DEFAULT AS IDENTITY</code> to accept copied IDs. In regular H2 mode, explicit IDs leave the counter unchanged. Choose the next value from the loaded data and intended identity configuration, then restart the counter before enabling application writes. For example:</p>
+        <pre><code>ALTER TABLE "Items" ALTER COLUMN "ID" RESTART WITH 43;</code></pre>
+        <p>Review the intended identity mode and synchronize standalone sequences manually. Cross-engine H2 migrations are best-effort. SQLite DDL generation is deferred.</p>
       </section>
 
       <section id="compatibility">
