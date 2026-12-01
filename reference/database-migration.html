@@ -69,6 +69,8 @@
         </ul>
       </nav>
       <p>Follow the <a href="../howto/database-migration.html">PostgreSQL-to-MariaDB walkthrough</a> to generate, customize, execute and verify a migration.</p>
+      <p>Use <code>scriptella.sh --help</code> to discover commands and <code>scriptella.sh COMMAND --help</code> for options, examples and related commands. Inspection reads metadata and the generators write local artifacts. Applying SQL with <a href="index.html#direct-sql"><code>execute-sql</code></a> and running the ETL can change the target. Verify the result through a fresh target connection.</p>
+      <p>Read the inspection snapshot and its diagnostics from the JSON file. Generators write summaries to stdout and review diagnostics to stderr. Scripts can check the exit status and read the artifact files directly.</p>
 
       <section id="inspect">
         <h2>Inspect a database</h2>
@@ -121,7 +123,7 @@
     &lt;include href="migration.properties"/&gt;
 &lt;/properties&gt;</code></pre>
         <p>Keep credentials out of JDBC URLs and version control. Runtime properties can use <code>${env.SOURCE_PASSWORD}</code> and <code>${env.TARGET_PASSWORD}</code>. The generation-time <code>--source-password-env</code> and <code>--target-password-env</code> arguments take environment variable names.</p>
-        <p>Review mappings and constraints before running <code>scriptella.sh migrate.etl.xml</code>. Edit source projections and filters or target statements directly. Preserve the generated projection aliases used by target parameter bindings. Configure JDBC batching with <code>statement.batchSize</code> in the target connection body.</p>
+        <p>Review mappings and constraints before running <code>scriptella.sh migrate.etl.xml</code>. Simple mode has no resume tracking. Edit source projections and filters or target statements directly. Preserve the generated projection aliases used by target parameter bindings. Configure JDBC batching with <code>statement.batchSize</code> in the target connection body.</p>
       </section>
 
       <section id="flexible">

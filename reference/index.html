@@ -468,6 +468,7 @@ VALUES (?id, ?{file binaryPath}, ?{textfile textPath})</code></pre>
         <h2>Run one SQL file directly</h2>
         <p>Scriptella can execute a SQL file without an ETL XML wrapper. The launcher uses the normal Scriptella executor and accepts standard JDBC URLs:</p>
         <pre><code>scriptella.sh execute-sql --url jdbc:postgresql://localhost/app --user app schema.sql</code></pre>
+        <p>Run <code>scriptella.sh execute-sql --help</code> for options and exit codes. The command commits on success and attempts rollback on failure. DDL transaction behavior depends on the database. Check target state before retrying. Completion goes to stdout and diagnostics to stderr. A JSON report can replace an existing file and must use a path distinct from the SQL input.</p>
         <p>Property and expression substitution is enabled by default. Add <code>--no-substitution</code> to preserve dollar and question-mark text literally. For credentials, prefer the shared <code>${env.*}</code> configuration namespace over a password on the command line; see the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.6/docs/cli-usage.md">CLI and credential guide</a>.</p>
         <p>Applications can use <code>EtlExecutor.newSqlFileExecutor(...)</code> and the same execution engine:</p>
         <pre><code class="language-java">EtlExecutor executor = EtlExecutor.newSqlFileExecutor(
