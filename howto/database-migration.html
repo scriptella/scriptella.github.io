@@ -98,7 +98,7 @@ scriptella.sh create-migration \
   --source "$SOURCE_URL" --source-user demo --source-password-env SOURCE_PASSWORD \
   --target "$TARGET_URL" --target-user demo --target-password-env TARGET_PASSWORD \
   --output migrate.etl.xml</code></pre>
-      <p>In <code>migrate.etl.xml</code>, insert this block after <code>&lt;/description&gt;</code> and before the connections.</p>
+      <p>In <code>migrate.etl.xml</code>, uncomment the properties include after <code>&lt;/description&gt;</code> and before the connections.</p>
       <pre><code id="properties-include" class="language-xml">&lt;properties&gt;
     &lt;include href="migration.properties"/&gt;
 &lt;/properties&gt;</code></pre>
@@ -141,6 +141,7 @@ scriptella.sh create-migration --mode flexible \
 cp migration.properties migration/migration.properties
 docker exec -i -e MYSQL_PWD="$TARGET_PASSWORD" scriptella-demo-ma \
   mariadb -udemo demo &lt; migration/setup-progress.sql</code></pre>
+      <p>Flexible mode commits one table per step and retries replay the entire incomplete table. See the <a href="../reference/index.html#Performance+and+batching">JDBC batching and fetch-size settings</a> for larger tables.</p>
       <p>Execute only the first step, then start the full runner. It should report the customer step as already completed and copy the purchases. These fresh templates use the original source values and include all three purchases.</p>
       <pre><code id="run-flexible">scriptella.sh migration/001-z_customer.etl.xml
 sh migration/run-migration.sh</code></pre>
