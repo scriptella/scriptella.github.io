@@ -64,6 +64,7 @@
           <li><a href="#flexible">Run and resume flexible migrations</a></li>
           <li><a href="#h2">Migrate an H2 database</a></li>
           <li><a href="#oracle">Migrate an Oracle database</a></li>
+          <li><a href="#mysql">Migrate a MySQL database</a></li>
           <li><a href="#compatibility">Database compatibility</a></li>
         </ul>
       </nav>
@@ -84,13 +85,13 @@
 
       <section id="create-schema">
         <h2>Generate target schema SQL</h2>
-        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL, MariaDB, H2 or Oracle. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
+        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL, MariaDB, MySQL, H2 or Oracle. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
         <pre><code>scriptella.sh create-schema \
   --source jdbc:postgresql://localhost/old --source-user app \
   --source-password-env SOURCE_PASSWORD --source-schema public \
   --include customers --include orders --dialect mariadb --output schema.sql</code></pre>
         <ul>
-          <li>Choose <code>--dialect postgresql</code>, <code>--dialect mariadb</code>, <code>--dialect h2</code> or <code>--dialect oracle</code>. If omitted, the command uses the source dialect when supported. For other sources, specify the target dialect.</li>
+          <li>Choose <code>--dialect postgresql</code>, <code>--dialect mariadb</code>, <code>--dialect mysql</code>, <code>--dialect h2</code> or <code>--dialect oracle</code>. If omitted, the command uses the source dialect when supported. For other sources, specify the target dialect.</li>
           <li>Use <code>--source-catalog</code> and <code>--source-schema</code> to override the current JDBC scope. The same literal <code>--include</code> and <code>--exclude</code> rules as <a href="#inspect">inspection</a> apply.</li>
           <li>Choose a new <code>--output</code> path. Table names are quoted and unqualified. If distinct source tables would share a target name, generation fails. Select the destination database and schema in your SQL client when applying the file.</li>
         </ul>
@@ -161,6 +162,13 @@ scriptella.sh create-migration --source jdbc:h2:file:./source --source-user sa \
         <p>Generated Oracle <code>BY DEFAULT</code> identities allow explicit IDs. Adjust the counter before generating new IDs after the load. On PostgreSQL, an Oracle <code>NUMBER(38,0)</code> identity key becomes <code>NUMERIC(38,0)</code> with explicit values. Configure automatic generation manually if needed.</p>
       </section>
 
+      <section id="mysql">
+        <h2>Migrate a MySQL database</h2>
+        <p>Install MySQL Connector/J in <code>lib/</code> and set the MySQL ETL driver to <code>com.mysql.cj.jdbc.Driver</code>. Install pgjdbc for PostgreSQL endpoints. Select the MySQL database with <code>--source-catalog</code>. Use <code>create-schema --dialect mysql</code> for a MySQL target, or omit the dialect for MySQL to MySQL. Apply the reviewed SQL in an empty database, then use <code>create-migration</code> with both live endpoints. Apply the InnoDB <code>setup-progress.sql</code> before running flexible steps.</p>
+        <p>MySQL-target DDL uses <code>AUTO_INCREMENT</code> for supported auto-increment integer columns that lead the primary key. Positive explicit IDs load and can advance the target counter. Check the next value before enabling application writes. Configure automatic ID generation separately on PostgreSQL when needed.</p>
+        <p>Same-engine MySQL and MariaDB preserve fractional <code>DATETIME</code>, <code>TIMESTAMP</code> and <code>TIME</code> in the tested cases. Align session time zones for <code>TIMESTAMP</code>. Review MySQL durations when targeting PostgreSQL time of day. Supply target computed expressions and review expression defaults and update clauses. ENUM, SET, BIT, YEAR, JSON, unsigned boundary values, large LOBs and collation fidelity are outside the certified scope.</p>
+      </section>
+
       <section id="compatibility">
         <h2>Database compatibility</h2>
         <p>Scriptella 1.8.0 was validated on these migration workflows.</p>
@@ -168,6 +176,7 @@ scriptella.sh create-migration --source jdbc:h2:file:./source --source-user sa \
           <li><strong>PostgreSQL 17.11 and MariaDB 11.8.8:</strong> Schema generation and simple migration passed in all four same- and cross-engine directions. Flexible execution and recovery passed from PostgreSQL to MariaDB.</li>
           <li><strong><a href="#h2">H2 2.4.240</a>:</strong> Schema generation, simple migration and flexible recovery passed for H2 to H2 in regular mode.</li>
           <li><strong><a href="#oracle">Oracle Free 23.26.2</a>:</strong> Schema generation and simple migration passed for Oracle to Oracle, Oracle to PostgreSQL and PostgreSQL to Oracle on the documented scalar scope. Flexible rollback and retry passed in both Oracle-target directions.</li>
+          <li><strong><a href="#mysql">MySQL 8.4.11</a>:</strong> With Connector/J 26.7.0, simple migration passed for MySQL to MySQL, MySQL to PostgreSQL and PostgreSQL to MySQL on the documented scalar scope. Flexible rollback and retry passed on both MySQL-target directions. The cross-engine lanes used PostgreSQL 17.11 and pgjdbc 42.7.13.</li>
         </ul>
         <p>For other JDBC databases, metadata discovery and generic SQL are best-effort, with one catalog per endpoint. Review the generated qualifiers and connection catalog before attempting execution.</p>
         <p>Review type conversions, sizes, precision and nullability. If the ETL supplies identity values, verify explicit inserts are allowed and adjust sequence state if needed. Generated columns, unresolved required target columns, excluded or missing parents, and foreign-key cycles can require changes to mappings, selection or load order.</p>
