@@ -10,17 +10,17 @@
   <url><loc>https://scriptella.org/support.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://scriptella.org/license.html</loc><lastmod>2026-07-15</lastmod></url>
   <url><loc>https://scriptella.org/tutorial.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://scriptella.org/examples.html</loc><lastmod>2026-11-03</lastmod></url>
+  <url><loc>https://scriptella.org/examples.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://scriptella.org/changes.html</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://scriptella.org/links.html</loc><lastmod>2026-07-15</lastmod></url>
   <url><loc>https://scriptella.org/reference/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://scriptella.org/reference/drivers.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://scriptella.org/howto/index.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://scriptella.org/howto/java-etl-scriptella.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://scriptella.org/reference/drivers.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://scriptella.org/howto/index.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://scriptella.org/howto/java-etl-scriptella.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://scriptella.org/howto/csv-to-postgresql.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://scriptella.org/howto/postgresql-to-json.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://scriptella.org/howto/create-database.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://scriptella.org/howto/initialize-database.html</loc><lastmod>2026-09-10</lastmod></url>
+  <url><loc>https://scriptella.org/howto/initialize-database.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://scriptella.org/howto/migrate-from-ant.html</loc><lastmod>2026-10-07</lastmod></url>
   <url><loc>https://scriptella.org/compare/spring-batch.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://scriptella.org/drivers/csv.html</loc><lastmod>2026-11-23</lastmod></url>
@@ -32,4 +32,5 @@
   <url><loc>https://scriptella.org/drivers/oracle.html</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://scriptella.org/drivers/mssql.html</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://scriptella.org/drivers/sqlite.html</loc><lastmod>2026-11-20</lastmod></url>
+  <url><loc>https://scriptella.org/howto/spring-boot-etl.html</loc><lastmod>2026-12-06</lastmod></url>
 </urlset>

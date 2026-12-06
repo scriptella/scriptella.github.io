@@ -213,6 +213,7 @@ password=</code></pre>
 
         <section id="Integration+with+Spring+Framework">
           <h3>Alternative: integrate with Spring</h3>
+          <p>For Spring Boot, see <a href="spring-boot-etl.html">ETL with Spring Boot and Scriptella</a> for a Boot-managed DataSource and startup execution with <code>ApplicationRunner</code>.</p>
           <p>For a Spring application, prefer Java configuration. Place the ETL files under <code>src/main/resources/db</code>, then define an <code>EtlExecutorBean</code> that starts after Spring has supplied its configuration:</p>
           <pre><code class="language-java">import java.io.IOException;
 import org.springframework.context.annotation.Bean;

@@ -91,8 +91,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Scriptella driver for <a href="http://www.springframework.org">The Spring Framework</a>
  Bean Factory(or Application Context) registered datasources.
  <p>This driver relies on <a href="../../jdbc/GenericDriver.html" title="class in scriptella.jdbc"><code>GenericDriver</code></a> functionality.
- <p><em>Note:</em>Use Spring transaction proxies for
- <a href="EtlExecutorBean.html" title="class in scriptella.driver.spring"><code>EtlExecutorBean</code></a> to support Spring transactions.
+ <p>The driver obtains a connection directly from the named DataSource. With the standard Spring Boot DataSource, Scriptella manages its own JDBC transaction. An enclosing Spring JDBC transaction holds a separate connection, so the ETL requires another available connection.
+ <p>See <a href="../../../../../howto/spring-boot-etl.html#transactions">transaction boundaries in the Spring Boot guide</a>.
  <p>For configuration details and examples see <a href="package-summary.html">overview page</a>.</div>
 <dl class="notes">
 <dt>Version:</dt>

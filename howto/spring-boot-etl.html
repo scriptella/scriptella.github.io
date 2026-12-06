@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ETL with Spring Boot and Scriptella | Scriptella</title>
+  <meta name="description" content="Embed Scriptella in Spring Boot to import CSV data, transform rows with SQL and write to a Boot-managed DataSource.">
+  <link rel="canonical" href="https://scriptella.org/howto/spring-boot-etl.html">
+  <meta property="og:title" content="ETL with Spring Boot and Scriptella | Scriptella">
+  <meta property="og:description" content="Embed Scriptella in Spring Boot to import CSV data, transform rows with SQL and write to a Boot-managed DataSource.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Scriptella">
+  <meta property="og:url" content="https://scriptella.org/howto/spring-boot-etl.html">
+  <meta property="og:image" content="https://scriptella.org/images/scriptella-og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Scriptella lightweight Java ETL tool with SQL to JSON, CSV and database pipeline">
+  <meta property="og:image:width" content="1720">
+  <meta property="og:image:height" content="897">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
+  <meta name="twitter:title" content="ETL with Spring Boot and Scriptella | Scriptella">
+  <meta name="twitter:description" content="Embed Scriptella in Spring Boot to import CSV data, transform rows with SQL and write to a Boot-managed DataSource.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://scriptella.org/howto/spring-boot-etl.html#article",
+    "url": "https://scriptella.org/howto/spring-boot-etl.html",
+    "mainEntityOfPage": "https://scriptella.org/howto/spring-boot-etl.html",
+    "headline": "ETL with Spring Boot and Scriptella",
+    "description": "Embed Scriptella in Spring Boot to import CSV data, transform rows with SQL and write to a Boot-managed DataSource.",
+    "author": {
+      "@type": "Organization",
+      "name": "Scriptella Project",
+      "url": "https://scriptella.org/"
+    },
+    "about": {
+      "@id": "https://scriptella.org/#software",
+      "@type": "SoftwareApplication",
+      "name": "Scriptella",
+      "url": "https://scriptella.org/"
+    }
+  }
+  </script>
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="../favicon-192.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../style.css?v=20261129">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <div class="site-header__inner">
+        <a class="site-logo" href="../index.html" aria-label="Scriptella home">
+          <img class="site-logo__dark" src="../images/scriptella-logo.svg" width="190" height="38" alt="Scriptella">
+          <img class="site-logo__light" src="../images/scriptella-logo-light.svg" width="190" height="38" alt="Scriptella">
+        </a>
+        <ul>
+          <li><a href="../reference/index.html" aria-current="page">Documentation</a></li>
+          <li><a href="../tutorial.html">Tutorial</a></li>
+          <li><a href="../installation.html">Install</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+        </ul>
+        <div class="header-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-current="system" aria-label="Color theme: System. Switch to Light." title="System theme: switch to Light"><span class="visually-hidden">Change color theme</span></button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-shell docs-layout">
+    <nav class="docs-nav" aria-label="Documentation navigation">
+      <h2>Documentation</h2>
+      <ul>
+        <li><a href="../reference/index.html">Reference</a></li>
+        <li><a href="../reference/drivers.html">Drivers</a></li>
+        <li>
+          <a href="index.html">Guides</a>
+          <ul>
+            <li><a href="java-etl-scriptella.html">ETL in Java with Scriptella</a>
+            <li><a href="spring-boot-etl.html" aria-current="page">ETL with Spring Boot and Scriptella</a></li>
+            <li><a href="csv-to-postgresql.html">Import CSV into PostgreSQL</a></li>
+            <li><a href="postgresql-to-json.html">Export PostgreSQL to JSON</a></li>
+            <li><a href="create-database.html">Create and initialize a database</a></li>
+            <li><a href="initialize-database.html">Initialize on application startup</a></li>
+            <li><a href="migrate-from-ant.html">Migrate from the Ant SQL task</a></li>
+            <li><a href="../compare/spring-batch.html">Scriptella vs Spring Batch</a></li>
+          </ul>
+        </li>
+        <li><a href="../faq.html">FAQ</a></li>
+        <li><a href="../docs/api/index.html">API documentation</a></li>
+        <li><a href="../docs/dtd/index.html">DTD documentation</a></li>
+      </ul>
+    </nav>
+
+    <article class="page-content">
+      <h1>ETL with Spring Boot and Scriptella</h1>
+      <p class="lede">Run CSV imports, reference-data loads and other SQL-based ETL jobs inside a Spring Boot application. Scriptella reads the source and runs the SQL using the application's DataSource, without a separate ETL service or Spring Batch.</p>
+      <p><strong><a href="https://github.com/scriptella/scriptella-examples/tree/master/spring-boot">Get the complete runnable example on GitHub</a>.</strong> The example loads two contacts and normalizes their display names with SQL.</p>
+      <aside class="note" aria-label="Tested versions"><strong>Tested with</strong> Java 17, Maven 3.9.9, Spring Boot 4.2.0, Spring Framework 7.1.0, Scriptella 1.7.0, HikariCP 7.1.0 and H2 2.5.252. Verification covered the standard Boot-managed pool with H2.</aside>
+
+      <h2 id="dependencies">Add the Maven dependencies</h2>
+      <p>Use the Spring Boot 4.2.0 parent and declare the JDBC starter, Scriptella drivers and a JDBC driver. Boot manages H2 and the Spring dependencies. The Scriptella drivers bring in Scriptella core. The <a href="https://github.com/scriptella/scriptella-examples/blob/master/spring-boot/pom.xml">complete POM</a> sets Java 17 and uses <code>spring-boot-maven-plugin</code> for executable JAR packaging.</p>
+      <pre><code class="language-xml" data-source="pom.xml">    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-jdbc&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.scriptella&lt;/groupId&gt;
+            &lt;artifactId&gt;scriptella-drivers&lt;/artifactId&gt;
+            &lt;version&gt;1.7.0&lt;/version&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.h2database&lt;/groupId&gt;
+            &lt;artifactId&gt;h2&lt;/artifactId&gt;
+            &lt;scope&gt;runtime&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;</code></pre>
+
+      <h2 id="datasource">Use the Boot-managed DataSource</h2>
+      <p>Set the database connection in <code>src/main/resources/application.properties</code>. Boot creates the <code>dataSource</code> bean and runs <code>schema.sql</code> for the embedded H2 database. The example's <a href="https://github.com/scriptella/scriptella-examples/blob/master/spring-boot/src/main/resources/schema.sql">schema</a> defines a contacts table keyed by import ID and contact ID.</p>
+      <pre><code class="language-properties" data-source="src/main/resources/application.properties">spring.datasource.url=jdbc:h2:mem:contacts
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.hikari.maximum-pool-size=2
+import.source-system=directory</code></pre>
+
+      <h2 id="etl-resources">Package the ETL XML and CSV together</h2>
+      <p>Place <code>contacts.csv</code> and <code>contacts.etl.xml</code> in <code>src/main/resources/etl/</code>. Scriptella resolves the CSV path relative to the ETL XML URL, including inside the executable JAR.</p>
+      <pre><code class="language-csv" data-source="src/main/resources/etl/contacts.csv">id,name
+1, ada lovelace
+2,grace hopper</code></pre>
+      <pre><code class="language-xml" data-source="src/main/resources/etl/contacts.etl.xml">&lt;!DOCTYPE etl SYSTEM "https://scriptella.org/dtd/etl.dtd"&gt;
+&lt;etl&gt;
+    &lt;connection id="csv" driver="csv" url="contacts.csv"/&gt;
+    &lt;connection id="db" driver="spring" url="dataSource"/&gt;
+    &lt;query connection-id="csv"&gt;
+        &lt;script connection-id="db"&gt;
+            INSERT INTO contacts (import_id, contact_id, display_name, source_system)
+            VALUES (?importId, CAST(?id AS INTEGER), UPPER(TRIM(?name)), ?sourceSystem);
+        &lt;/script&gt;
+    &lt;/query&gt;
+&lt;/etl&gt;</code></pre>
+      <p>The <code>spring</code> driver resolves <code>dataSource</code> by bean name. The CSV query exposes the <code>id</code> and <code>name</code> columns. Scriptella binds those values and the external <code>importId</code> and <code>sourceSystem</code> values as JDBC parameters. The SQL trims and uppercases each name.</p>
+
+      <h2 id="service">Call Scriptella from an application service</h2>
+      <p>Inject the bean factory, the classpath resource and the configured source system into a Spring service. Supply the import ID from the caller. Set the properties before <code>afterPropertiesSet()</code>, which loads the ETL configuration and binds the executor to that parameter set.</p>
+      <pre><code class="language-java" data-source="src/main/java/com/github/scriptella/examples/boot/ContactImportService.java">package com.github.scriptella.examples.boot;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
+import scriptella.driver.spring.EtlExecutorBean;
+import scriptella.execution.ExecutionStatistics;
+
+@Service
+public class ContactImportService {
+    private final BeanFactory beans;
+    private final Resource script;
+    private final String sourceSystem;
+
+    public ContactImportService(BeanFactory beans,
+                                @Value("classpath:etl/contacts.etl.xml") Resource script,
+                                @Value("${import.source-system}") String sourceSystem) {
+        this.beans = beans;
+        this.script = script;
+        this.sourceSystem = sourceSystem;
+    }
+
+    public ExecutionStatistics importContacts(String importId) throws Exception {
+        return executorFor(importId).execute();
+    }
+
+    EtlExecutorBean executorFor(String importId) throws Exception {
+        var executor = new EtlExecutorBean();
+        executor.setBeanFactory(beans);
+        executor.setConfigLocation(script);
+        executor.setProperties(Map.of("importId", importId, "sourceSystem", sourceSystem));
+        executor.afterPropertiesSet();
+        return executor;
+    }
+}</code></pre>
+      <p>Application code can inject <code>ContactImportService</code> and call <code>importContacts("manual-001")</code> on demand. The example creates a new executor when values can change. The same initialized executor can run again with fixed values, provided the SQL and data allow a repeat.</p>
+
+      <h2 id="startup">Run the import at startup</h2>
+      <p>Register an <code>ApplicationRunner</code> to call the same service after Boot has initialized the database. The runner lets failures propagate so a required startup import can fail the launch.</p>
+      <pre><code class="language-java" data-source="src/main/java/com/github/scriptella/examples/boot/ImportApplication.java">package com.github.scriptella.examples.boot;
+
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.core.annotation.Order;
+
+@SpringBootApplication
+public class ImportApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ImportApplication.class, args);
+    }
+
+    @Bean
+    @Order(0)
+    ApplicationRunner startupImport(ContactImportService imports) {
+        return args -&gt; {
+            imports.importContacts("startup");
+            System.out.println("Startup contact import completed");
+        };
+    }
+}</code></pre>
+
+      <h2 id="run">Run in development and as an executable JAR</h2>
+      <p>From the example's <code>spring-boot</code> directory, run the following commands.</p>
+      <pre><code class="language-bash">mvn spring-boot:run
+mvn clean package
+java -jar target/scriptella-spring-boot-0.0.1-SNAPSHOT.jar</code></pre>
+      <p>Each run prints <code>Startup contact import completed</code> and exits. The in-memory database contains <code>ADA LOVELACE</code> and <code>GRACE HOPPER</code> under import ID <code>startup</code> with source <code>directory</code>. To assert the rows and exercise the on-demand service and failure paths, run the packaged app with verification enabled.</p>
+      <pre><code class="language-bash">java -jar target/scriptella-spring-boot-0.0.1-SNAPSHOT.jar --import.verify=true --import.source-system=packaged</code></pre>
+      <p>Expect <code>All checks passed:</code> after the deliberate duplicate-key failure and its rollback check.</p>
+
+      <h2 id="transactions">Handle failures and transaction boundaries</h2>
+      <p>Scriptella propagates ETL execution errors as <code>EtlExecutorException</code>. With the standard Boot DataSource and default Scriptella JDBC settings, Scriptella commits its own work on success and rolls back transactional changes on failure. In the example, the second CSV row violates the primary key, the preceding insert rolls back and the connection returns to HikariCP.</p>
+      <p>An enclosing Spring JDBC transaction holds its own connection. Scriptella obtains another connection and manages its own transaction. The verification rolls back a Spring write and confirms that the committed ETL rows remain. A single-connection pool or an exhausted pool can cause an acquisition timeout because Scriptella needs another available connection. The example allows two connections for this check.</p>
+      <p>Keep the import's transaction boundary in mind when composing it with application writes. This example verifies H2 with Boot's standard pool. PostgreSQL and transaction-aware DataSource proxies were outside the verification scope.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Scriptella</strong> · Licensed under the Apache License, Version 2.0.</p>
+      <p class="site-footer__credit">Built by <a class="pvrlabs-wordmark" href="https://pvrlabs.xyz" aria-label="PVR Labs"><span class="pvrlabs-wordmark__accent">PVR</span><span class="pvrlabs-wordmark__light">Labs</span></a></p>
+      <nav aria-label="Footer navigation">
+        <ul>
+          <li><a href="../reference/index.html">Documentation</a></li>
+          <li><a href="../faq.html">FAQ</a></li>
+          <li><a href="../docs/api/index.html">API Docs</a></li>
+          <li><a href="../docs/dtd/index.html">DTD Reference</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+          <li><a href="../benchmarks.html">Benchmarks</a></li>
+          <li><a href="../changes.html">Change History</a></li>
+          <li><a href="../license.html">License</a></li>
+          <li><a href="../support.html">Support</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <!-- StatCounter: existing Scriptella project configuration -->
+  <script>
+    var sc_project = 10775960;
+    var sc_invisible = 1;
+    var sc_security = "53eaed1c";
+  </script>
+  <script defer src="https://secure.statcounter.com/counter/counter.js"></script>
+  <!-- End StatCounter -->
+</body>
+</html>
