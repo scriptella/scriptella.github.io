@@ -82,6 +82,7 @@
           <a href="index.html">Guides</a>
           <ul>
             <li><a href="java-etl-scriptella.html" aria-current="page">ETL in Java with Scriptella</a></li>
+            <li><a href="spring-boot-etl.html">ETL with Spring Boot and Scriptella</a></li>
             <li><a href="csv-to-postgresql.html">Import CSV into PostgreSQL</a></li>
             <li><a href="postgresql-to-json.html">Export PostgreSQL to JSON</a></li>
             <li><a href="create-database.html">Create and initialize a database</a></li>
@@ -102,7 +103,6 @@
       <p>Moving data between databases, importing CSV files, or transforming records is a common task in Java applications. The question is often not how to perform the transformation, but how much infrastructure you need around it.</p>
       <p>You can write custom JDBC code, use a lightweight ETL tool, or adopt a batch-processing framework. Each approach has its place.</p>
       <p>This guide compares those options and demonstrates how <a href="https://scriptella.org/">Scriptella</a>, an open-source Java ETL tool, handles SQL-based data pipelines without requiring a separate ETL server or visual designer.</p>
-      <p>For an application that already uses Spring Boot, see <a href="spring-boot-etl.html">ETL with Spring Boot and Scriptella</a> for a CSV import using the application DataSource.</p>
       <h2>1. Choosing a Java ETL Approach: JDBC, Scriptella, or Spring Batch</h2>
       <p>Consider a typical ETL task: read records from one data source, transform a few fields, and write them into a PostgreSQL database.</p>
       <p>There are several ways to implement it.</p>
@@ -274,6 +274,7 @@ public class ImportCustomers {
         EtlExecutor.newExecutor(new File("import-customers.etl.xml")).execute();
     }
 }</code></pre>
+      <p>Using Spring Boot? See <a href="spring-boot-etl.html">ETL with Spring Boot and Scriptella</a> for a complete example using a Spring-managed DataSource, constructor injection and executable JAR packaging.</p>
       <h3>Step 5: Verify the results</h3>
       <p>You can then verify the imported records:</p>
       <pre><code class="language-sql">SELECT id, name FROM customers ORDER BY id;</code></pre>

@@ -190,7 +190,7 @@ public class ContactImportService {
       <p>Application code can inject <code>ContactImportService</code> and call <code>importContacts("manual-001")</code> on demand. The example creates a new executor when values can change. The same initialized executor can run again with fixed values, provided the SQL and data allow a repeat.</p>
 
       <h2 id="startup">Run the import at startup</h2>
-      <p>Register an <code>ApplicationRunner</code> to call the same service after Boot has initialized the database. The runner lets failures propagate so a required startup import can fail the launch.</p>
+      <p>Register an <code>ApplicationRunner</code> to call the same service after Boot has initialized the database. The runner lets failures propagate so a required startup import can fail the launch. With a persistent database, restarting with the same <code>startup</code> import ID hits duplicate keys if the rows still exist, so make production startup imports idempotent or define an explicit repeat-run policy.</p>
       <pre><code class="language-java" data-source="src/main/java/com/github/scriptella/examples/boot/ImportApplication.java">package com.github.scriptella.examples.boot;
 
 import org.springframework.boot.ApplicationRunner;
@@ -220,7 +220,17 @@ public class ImportApplication {
       <pre><code class="language-bash">mvn spring-boot:run
 mvn clean package
 java -jar target/scriptella-spring-boot-0.0.1-SNAPSHOT.jar</code></pre>
-      <p>Each run prints <code>Startup contact import completed</code> and exits. The in-memory database contains <code>ADA LOVELACE</code> and <code>GRACE HOPPER</code> under import ID <code>startup</code> with source <code>directory</code>. To assert the rows and exercise the on-demand service and failure paths, run the packaged app with verification enabled.</p>
+      <p>Each run prints <code>Startup contact import completed</code> and exits. During the run, the in-memory database holds these rows.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Import ID</th><th scope="col">Contact ID</th><th scope="col">Display name</th><th scope="col">Source system</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>startup</td><td>1</td><td>ADA LOVELACE</td><td>directory</td></tr>
+          <tr><td>startup</td><td>2</td><td>GRACE HOPPER</td><td>directory</td></tr>
+        </tbody>
+      </table>
+      <p>To assert the rows and exercise the on-demand service and failure paths, run the packaged app with verification enabled.</p>
       <pre><code class="language-bash">java -jar target/scriptella-spring-boot-0.0.1-SNAPSHOT.jar --import.verify=true --import.source-system=packaged</code></pre>
       <p>Expect <code>All checks passed:</code> after the deliberate duplicate-key failure and its rollback check.</p>
 
