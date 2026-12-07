@@ -739,17 +739,23 @@ executor.execute();</code></pre>
               <tr><th scope="col">Example</th><th scope="col">What it demonstrates</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Ant</th><td>Integration with Ant.</td></tr>
-              <tr><th scope="row">CSV</th><td>Working with CSV data through database text tables and Scriptella's CSV and text drivers.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.6/samples/dbupgrade">DB Upgrade</a></th><td>Using Scriptella as a database schema evolution tool.</td></tr>
-              <tr><th scope="row">LDAP</th><td>Exchanging data between a database and an LDAP directory.</td></tr>
-              <tr><th scope="row">Mail</th><td>Producing and sending email from Scriptella.</td></tr>
-              <tr><th scope="row">Music Store</th><td>Referencing BLOB content in external files and using JDBC escape syntax for portable date values.</td></tr>
-              <tr><th scope="row">Primes</th><td>Filling a database with prime numbers and generating HTML and CSV reports with Velocity, JEXL, CSV, and SQL.</td></tr>
-              <tr><th scope="row">XML</th><td>Working with XML data through XPath expressions.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/ant">Ant</a></th><td>Integration with Ant.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/csv">CSV</a></th><td>Working with CSV data through database text tables and Scriptella's CSV and text drivers.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/dbupgrade">DB Upgrade</a></th><td>Using Scriptella as a database schema evolution tool.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/ldap">LDAP</a></th><td>Exchanging data between a database and an LDAP directory.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/mail">Mail</a></th><td>Producing and sending email from Scriptella.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/musicstore">Music Store</a></th><td>Referencing BLOB content in external files and using JDBC escape syntax for portable date values.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/primes">Primes</a></th><td>Filling a database with prime numbers and generating HTML and CSV reports with Velocity, JEXL, CSV, and SQL.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/xml">XML</a></th><td>Working with XML data through XPath expressions.</td></tr>
             </tbody>
           </table>
         </div>
+        <h3>Runnable applications</h3>
+        <p>The <a href="https://github.com/scriptella/scriptella-examples">Scriptella examples repository</a> includes two runnable applications:</p>
+        <ul>
+          <li>The <a href="https://github.com/scriptella/scriptella-examples/tree/master/spring-boot">Spring Boot application</a> embeds Scriptella to import CSV through an application-managed DataSource.</li>
+          <li>The <a href="https://github.com/scriptella/scriptella-examples/tree/master/coilbase">CoilBase contact import service</a> accepts CSV over HTTP, uses Scriptella to normalize and upsert contacts, and returns the accumulated records through a JSON endpoint.</li>
+        </ul>
       </section>
 
       <section id="Best+Practices">
@@ -772,7 +778,7 @@ executor.execute();</code></pre>
 
         <section id="Using+Scriptella+as+a+Database+Schema+Evolution+Tool">
           <h3>Using Scriptella as a database schema evolution tool</h3>
-          <p>The <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.6/samples/dbupgrade">DB Upgrade example</a> includes scripts and instructions for upgrading and downgrading a database. A basic upgrade framework needs to:</p>
+          <p>The <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/dbupgrade">DB Upgrade example</a> includes scripts and instructions for upgrading and downgrading a database. A basic upgrade framework needs to:</p>
           <ul>
             <li>Create and initialize the current schema when no database exists.</li>
             <li>Apply incremental updates that migrate an existing database from version X to version Y.</li>
