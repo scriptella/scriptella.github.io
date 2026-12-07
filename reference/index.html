@@ -55,6 +55,7 @@
       <ul>
         <li><a href="index.html" aria-current="page">Reference</a></li>
         <li><a href="drivers.html">Drivers</a></li>
+        <li><a href="database-migration.html">Database migration</a></li>
         <li><a href="../howto/index.html">Guides</a></li>
         <li><a href="../faq.html">FAQ</a></li>
         <li><a href="../docs/api/index.html">API documentation</a></li>
@@ -70,6 +71,10 @@
         <h2 id="documentation-directory-title">Documentation and help</h2>
         <p>Choose a starting point or jump directly to the detailed technical references.</p>
         <div class="link-grid">
+          <div class="link-card">
+            <h3><a href="database-migration.html">Database migration</a></h3>
+            <p>Inspect JDBC schemas and generate editable ETL for database-to-database migrations.</p>
+          </div>
           <div class="link-card">
             <h3><a href="drivers.html">Drivers and providers</a></h3>
             <p>Databases, files, directories, scripting languages, and integration adapters supported by Scriptella.</p>
@@ -431,6 +436,7 @@ VALUES (?id, ?{file binaryPath}, ?{textfile textPath})</code></pre>
       <section id="Command+Line+Execution">
         <h2>Command-line execution</h2>
         <p>After following the <a href="#INSTALLATION">installation instructions</a>, run <code>scriptella.sh</code> (or <code>scriptella.bat</code> on Windows) with no file arguments to execute <code>etl.xml</code> in the current directory. The launcher adds every JAR in <code>SCRIPTELLA_DIR/lib</code> to the ETL classpath.</p>
+        <p>Use <a href="database-migration.html#inspect"><code>inspect</code></a> to export JDBC schema metadata, <a href="database-migration.html#create-schema"><code>create-schema</code></a> to generate target SQL, and <a href="database-migration.html#create-migration"><code>create-migration</code></a> to generate editable migration ETL.</p>
         <p>You can also use the Java launcher when <code>scriptella.jar</code> is in the current directory:</p>
         <pre><code>java -jar scriptella.jar [options] [file1] [file2] ... [fileN]</code></pre>
         <aside class="warning" aria-label="Java launcher classpath warning"><strong>Important:</strong> <code>java -jar</code> does not automatically load JARs from <code>SCRIPTELLA_DIR/lib</code>. Declare additional driver libraries with each connection's <code>classpath</code> attribute when using this form.</aside>
@@ -450,7 +456,7 @@ VALUES (?id, ?{file binaryPath}, ?{textfile textPath})</code></pre>
                 <tr><td><code>--check</code></td><td>Experimentally load and statically check ETL configuration without opening configured connections or executing scripts and queries.</td></tr>
                 <tr><td><code>--no-stat</code></td><td>Disable statistics collection to reduce overhead.</td></tr>
                 <tr><td><code>--no-jmx</code></td><td>Disable JMX MBean registration.</td></tr>
-                <tr><td><code>--template</code>, <code>-t</code></td><td>Create an <code>etl.xml</code> template in the current directory.</td></tr>
+                <tr><td><code>--template</code>, <code>-t</code></td><td>Run <code>scriptella.sh --template</code> to create the default <code>etl.xml</code> template in the current directory.</td></tr>
               </tbody>
             </table>
           </div>
@@ -462,6 +468,7 @@ VALUES (?id, ?{file binaryPath}, ?{textfile textPath})</code></pre>
         <h2>Run one SQL file directly</h2>
         <p>Scriptella can execute a SQL file without an ETL XML wrapper. The launcher uses the normal Scriptella executor and accepts standard JDBC URLs:</p>
         <pre><code>scriptella.sh execute-sql --url jdbc:postgresql://localhost/app --user app schema.sql</code></pre>
+        <p>Run <code>scriptella.sh execute-sql --help</code> for options and exit codes. The command commits on success and attempts rollback on failure. DDL transaction behavior depends on the database. Check target state before retrying. Completion goes to stdout and diagnostics to stderr. A JSON report can replace an existing file and must use a path distinct from the SQL input.</p>
         <p>Property and expression substitution is enabled by default. Add <code>--no-substitution</code> to preserve dollar and question-mark text literally. For credentials, prefer the shared <code>${env.*}</code> configuration namespace over a password on the command line; see the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.6/docs/cli-usage.md">CLI and credential guide</a>.</p>
         <p>Applications can use <code>EtlExecutor.newSqlFileExecutor(...)</code> and the same execution engine:</p>
         <pre><code class="language-java">EtlExecutor executor = EtlExecutor.newSqlFileExecutor(
@@ -472,15 +479,15 @@ ExecutionStatistics result = executor.execute();</code></pre>
 
       <section id="execution-reporting"><h2>Progress and execution reports</h2>
         <p><code>--progress</code> emits periodic updates to stderr every 30 seconds by default; use <code>--progress=10s</code> or <code>--progress=2m</code> to change the interval. Durations are positive whole numbers with a one-second minimum and must fit in a signed 64-bit nanosecond interval. Counts and elapsed time reset per file and identify files in multi-file runs.</p>
-        <p>Counts are not committed rows: batches may be counted before flushing and long in-flight statements may not advance counts. Unsupported or mixed counters can be unavailable or partial. An explicit progress request remains active with <code>--quiet</code>, <code>--no-stat</code> and <code>--no-jmx</code>. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.7.0/docs/cli-usage.md">CLI guide</a> for options and limits.</p>
-        <p>JSON execution reports cover success, failure and cancellation, partial statistics, and available per-element and connection metrics. Unknown metrics remain distinguishable from zero; counts describe observations, not committed work. Batch, transaction, throughput and warning metrics are deferred. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.7.0/docs/reports/execution-report.md">report protocol and examples</a>, <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.7.0/docs/java-execution.md">Java guide</a>, and <a href="../docs/api/scriptella/execution/ExecutionReport.html">API reference</a>.</p>
-        <p>Connections are reused by default and closed at cleanup; <code>lazy-init</code> defers initialization and <code>new-tx</code> uses a separate transaction. Optional early closure is disabled by default: <code>scriptella.close.after.use</code> supplies the default and <code>close.after.use</code> overrides it per connection. Early closure commits pending work including batches, which later failures or cancellation cannot roll back. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.7.0/docs/connection-lifecycle.md">connection lifecycle guide</a>.</p>
+        <p>Counts are not committed rows: batches may be counted before flushing and long in-flight statements may not advance counts. Unsupported or mixed counters can be unavailable or partial. An explicit progress request remains active with <code>--quiet</code>, <code>--no-stat</code> and <code>--no-jmx</code>. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.8.0/docs/cli-usage.md">CLI guide</a> for options and limits.</p>
+        <p>JSON execution reports cover success, failure and cancellation, partial statistics, and available per-element and connection metrics. Unknown metrics remain distinguishable from zero; counts describe observations, not committed work. Batch, transaction, throughput and warning metrics are deferred. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.8.0/docs/reports/execution-report.md">report protocol and examples</a>, <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.8.0/docs/java-execution.md">Java guide</a>, and <a href="../docs/api/scriptella/execution/ExecutionReport.html">API reference</a>.</p>
+        <p>Connections are reused by default and closed at cleanup; <code>lazy-init</code> defers initialization and <code>new-tx</code> uses a separate transaction. Optional early closure is disabled by default: <code>scriptella.close.after.use</code> supplies the default and <code>close.after.use</code> overrides it per connection. Early closure commits pending work including batches, which later failures or cancellation cannot roll back. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.8.0/docs/connection-lifecycle.md">connection lifecycle guide</a>.</p>
       </section>
       <section id="maven">
         <h2>Maven integration</h2>
-        <p>Use the modules needed by your application. The following copy-paste example uses Scriptella 1.7.0:</p>
+        <p>Use the modules needed by your application. The following copy-paste example uses Scriptella 1.8.0:</p>
         <pre><code class="language-xml">&lt;properties&gt;
-  &lt;scriptella.version&gt;1.7.0&lt;/scriptella.version&gt;
+  &lt;scriptella.version&gt;1.8.0&lt;/scriptella.version&gt;
 &lt;/properties&gt;
 
 &lt;dependencies&gt;
@@ -667,7 +674,7 @@ executor.execute();</code></pre>
               <table>
                 <thead><tr><th>Attribute</th><th>Description</th><th>Required</th></tr></thead>
                 <tbody>
-                  <tr><td><code>name</code></td><td>Template name. Omitting it generates the default quick-start ETL.</td><td>No.</td></tr>
+                  <tr><td><code>name</code></td><td>ETL template name.</td><td>Yes.</td></tr>
                   <tr><td><code>inheritAll</code></td><td>Pass Ant project properties to Scriptella.</td><td>No; defaults to <code>true</code>.</td></tr>
                   <tr><td><code>debug</code></td><td>Print debugging information.</td><td>No; defaults to <code>false</code>.</td></tr>
                   <tr><td><code>quiet</code></td><td>Suppress nonessential output.</td><td>No; defaults to <code>false</code>.</td></tr>
@@ -680,19 +687,12 @@ executor.execute();</code></pre>
             <p>This task has no nested elements.</p>
           </section>
           <span id="supported_templates" class="anchor-target" aria-hidden="true"></span>
+          <span id="Examples-N10532" class="anchor-target" aria-hidden="true"></span>
           <section id="Supported+Templates">
-            <h4>Supported templates</h4>
-            <ul>
-              <li><strong>Default</strong>: creates a simple ETL template for a quick start.</li>
-              <li><a href="../docs/api/scriptella/tools/template/DataMigrator.html"><strong>DataMigrator</strong></a>: creates a template for transferring data between tables in different databases.</li>
-            </ul>
-          </section>
-          <section id="Examples-N10532">
-            <h4>Examples</h4>
-            <p>Use <code>&lt;etl-template/&gt;</code> for the default template, or create a data-migration template using values from <code>etl.properties</code>:</p>
-            <pre><code class="language-xml">&lt;property file="etl.properties"/&gt;
-&lt;!-- Set driver, class, user, and password before this task. --&gt;
-&lt;etl-template name="DataMigrator"/&gt;</code></pre>
+            <h4>Database migration</h4>
+            <p>Scriptella 1.8.0 retires DataMigrator generation in Ant and the CLI. A legacy invocation fails with replacement guidance. Generate a migration from the CLI and execute it with the Ant <code>&lt;etl&gt;</code> task.</p>
+            <pre><code>scriptella.sh create-migration --source JDBC_URL --output etl.xml</code></pre>
+            <p>See <a href="database-migration.html#create-migration">migration generation</a> for the available options. Existing generated ETL files still run with the Ant <code>&lt;etl&gt;</code> task. Use Scriptella 1.7.0 for the original generator.</p>
           </section>
         </section>
       </section>
@@ -739,14 +739,14 @@ executor.execute();</code></pre>
               <tr><th scope="col">Example</th><th scope="col">What it demonstrates</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/ant">Ant</a></th><td>Integration with Ant.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/csv">CSV</a></th><td>Working with CSV data through database text tables and Scriptella's CSV and text drivers.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/dbupgrade">DB Upgrade</a></th><td>Using Scriptella as a database schema evolution tool.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/ldap">LDAP</a></th><td>Exchanging data between a database and an LDAP directory.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/mail">Mail</a></th><td>Producing and sending email from Scriptella.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/musicstore">Music Store</a></th><td>Referencing BLOB content in external files and using JDBC escape syntax for portable date values.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/primes">Primes</a></th><td>Filling a database with prime numbers and generating HTML and CSV reports with Velocity, JEXL, CSV, and SQL.</td></tr>
-              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/xml">XML</a></th><td>Working with XML data through XPath expressions.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/ant">Ant</a></th><td>Integration with Ant.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/csv">CSV</a></th><td>Working with CSV data through database text tables and Scriptella's CSV and text drivers.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/dbupgrade">DB Upgrade</a></th><td>Using Scriptella as a database schema evolution tool.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/ldap">LDAP</a></th><td>Exchanging data between a database and an LDAP directory.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/mail">Mail</a></th><td>Producing and sending email from Scriptella.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/musicstore">Music Store</a></th><td>Referencing BLOB content in external files and using JDBC escape syntax for portable date values.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/primes">Primes</a></th><td>Filling a database with prime numbers and generating HTML and CSV reports with Velocity, JEXL, CSV, and SQL.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/xml">XML</a></th><td>Working with XML data through XPath expressions.</td></tr>
             </tbody>
           </table>
         </div>
@@ -778,7 +778,7 @@ executor.execute();</code></pre>
 
         <section id="Using+Scriptella+as+a+Database+Schema+Evolution+Tool">
           <h3>Using Scriptella as a database schema evolution tool</h3>
-          <p>The <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/dbupgrade">DB Upgrade example</a> includes scripts and instructions for upgrading and downgrading a database. A basic upgrade framework needs to:</p>
+          <p>The <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/dbupgrade">DB Upgrade example</a> includes scripts and instructions for upgrading and downgrading a database. A basic upgrade framework needs to:</p>
           <ul>
             <li>Create and initialize the current schema when no database exists.</li>
             <li>Apply incremental updates that migrate an existing database from version X to version Y.</li>

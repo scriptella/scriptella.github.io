@@ -84,6 +84,15 @@
         <p>Download the <a href="https://github.com/xerial/sqlite-jdbc/releases/tag/3.53.4.0">official JDBC driver</a> for Maven coordinate <code>org.xerial:sqlite-jdbc:3.53.4.0</code>. Place <code>sqlite-jdbc-3.53.4.0.jar</code> in a <code>lib/</code> directory next to your ETL file.</p>
         <p>JDBC class <code>org.sqlite.JDBC</code>. The example below shows the JDBC URL format.</p>
       </section>
+      <section id="value-extraction">
+        <h2>Value extraction</h2>
+        <p>Starting in Scriptella 1.8.0, SQLite BLOBs return byte arrays, including zero-length arrays for empty BLOBs. SQL NULL returns Java <code>null</code>.</p>
+        <p>Default extraction still uses cached JDBC column types for temporal conversion. To preserve mixed SQLite storage classes as returned by Xerial JDBC, set <code>raw.values=true</code> on the connection.</p>
+        <pre><code class="language-xml">&lt;connection id="source" driver="sqlite" url="jdbc:sqlite:source.db" classpath="lib/sqlite-jdbc-3.53.4.0.jar"&gt;
+    raw.values=true
+&lt;/connection&gt;</code></pre>
+        <p>Raw extraction can return temporal values as text or numbers, according to the stored value. Source storage and destination affinity still determine precision. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.8.0/docs/sqlite.md#value-extraction">SQLite driver guide</a>.</p>
+      </section>
       <section>
         <h2>Check the connection</h2>
         <p>Use an existing database file and replace the absolute path. Save this as <code>check.etl.xml</code>, then run <code>scriptella.sh check.etl.xml</code>. The read-only query passes the <code>connection_ok</code> column to the nested script, which prints <code>CONNECTION OK: 1</code>.</p>

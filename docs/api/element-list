@@ -40,5 +40,6 @@ scriptella.spi.support
 scriptella.text
 scriptella.tools.ant
 scriptella.tools.launcher
+scriptella.tools.migration
 scriptella.tools.template
 scriptella.util
