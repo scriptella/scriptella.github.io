@@ -47,7 +47,7 @@
         <li>
           <a href="../howto/index.html">Guides</a>
           <ul>
-            <li><a href="../howto/postgresql-to-mariadb-migration.html">Migrate PostgreSQL to MariaDB</a></li>
+            <li><a href="../howto/postgresql-mariadb-migration.html">PostgreSQL / MariaDB migration</a></li>
             <li><a href="../howto/java-etl-scriptella.html">ETL in Java with Scriptella</a></li>
             <li><a href="../howto/spring-boot-etl.html">ETL with Spring Boot and Scriptella</a></li>
             <li><a href="../howto/csv-to-postgresql.html">Import CSV into PostgreSQL</a></li>
@@ -72,6 +72,7 @@
       <nav class="on-this-page" aria-label="On this page">
         <h2>On this page</h2>
         <ul>
+          <li><a href="#compatibility">Supported database migrations</a></li>
           <li><a href="#inspect">Inspect a database</a></li>
           <li><a href="#create-schema">Generate target schema SQL</a></li>
           <li><a href="#create-migration">Generate a migration</a></li>
@@ -79,10 +80,30 @@
           <li><a href="#h2">Migrate an H2 database</a></li>
           <li><a href="#oracle">Migrate an Oracle database</a></li>
           <li><a href="#mysql">Migrate a MySQL database</a></li>
-          <li><a href="#compatibility">Database compatibility</a></li>
+          <li><a href="#compatibility-considerations">Compatibility considerations and legacy migrations</a></li>
         </ul>
       </nav>
-      <p>Follow the <a href="../howto/postgresql-to-mariadb-migration.html">PostgreSQL-to-MariaDB walkthrough</a> to generate, customize, execute and verify a migration.</p>
+
+      <section id="compatibility">
+        <h2>Supported database migrations</h2>
+        <p>Scriptella 1.8.0 passed target schema generation and simple migration for the source and target combinations below. The notes identify where flexible rollback and retry were also verified.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Tested migration targets">
+          <table>
+            <thead>
+              <tr><th scope="col">Target</th><th scope="col">Tested sources</th><th scope="col">Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">PostgreSQL 17.11</th><td>PostgreSQL, MariaDB, MySQL, Oracle</td><td>Review type mappings for cross-engine loads.</td></tr>
+              <tr><th scope="row">MariaDB 11.8.8</th><td>MariaDB, PostgreSQL</td><td>Flexible recovery verified from PostgreSQL.</td></tr>
+              <tr><th scope="row"><a href="#mysql">MySQL 8.4.11</a></th><td>MySQL, PostgreSQL</td><td>Flexible recovery verified from both sources with Connector/J 26.7.0.</td></tr>
+              <tr><th scope="row"><a href="#oracle">Oracle Free 23.26.2</a></th><td>Oracle, PostgreSQL</td><td>Flexible recovery verified from both sources on the documented scalar scope.</td></tr>
+              <tr><th scope="row"><a href="#h2">H2 2.4.240</a></th><td>H2</td><td>Flexible recovery verified in regular mode.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p>Follow the <a href="../howto/postgresql-mariadb-migration.html">PostgreSQL-to-MariaDB walkthrough</a> to generate, customize, execute and verify a migration.</p>
       <p>Use <code>scriptella.sh --help</code> to discover commands and <code>scriptella.sh COMMAND --help</code> for options, examples and related commands. Inspection reads metadata and the generators write local artifacts. Applying SQL with <a href="index.html#direct-sql"><code>execute-sql</code></a> and running the ETL can change the target. Verify the result through a fresh target connection.</p>
       <p>Read the inspection snapshot and its diagnostics from the JSON file. Generators write summaries to stdout and review diagnostics to stderr. Scripts can check the exit status and read the artifact files directly.</p>
 
@@ -133,7 +154,7 @@
         </ul>
         <h3 id="simple">Simple mode</h3>
         <p>The generation summary counts unmatched explicit includes separately from omitted tables and still reports success when a usable load is generated. Review omissions and potentially lossy mappings in the generated descriptions and on stderr.</p>
-        <p>The default mode writes one ETL with the table loads in dependency order. Uncomment the properties include after the generated description and before the first connection, then fill in the <code>source.*</code> and <code>target.*</code> runtime properties shown in the <a href="../howto/postgresql-to-mariadb-migration.html#simple">walkthrough</a>.</p>
+        <p>The default mode writes one ETL with the table loads in dependency order. Uncomment the properties include after the generated description and before the first connection, then fill in the <code>source.*</code> and <code>target.*</code> runtime properties shown in the <a href="../howto/postgresql-mariadb-migration.html#simple">walkthrough</a>.</p>
         <pre><code class="language-xml">&lt;properties&gt;
     &lt;include href="migration.properties"/&gt;
 &lt;/properties&gt;</code></pre>
@@ -188,15 +209,8 @@ scriptella.sh create-migration --source jdbc:h2:file:./source --source-user sa \
         <p>Same-engine MySQL and MariaDB preserve fractional <code>DATETIME</code>, <code>TIMESTAMP</code> and <code>TIME</code> in the tested cases. The PostgreSQL/MySQL and PostgreSQL/MariaDB lanes also preserve unzoned <code>TIME</code> values within the destination range and precision. Align session time zones for <code>TIMESTAMP</code>. Review MySQL durations when targeting PostgreSQL time of day. Supply target computed expressions and review expression defaults and update clauses. ENUM, SET, BIT, YEAR, JSON, unsigned boundary values, large LOBs and collation fidelity are outside the certified scope.</p>
       </section>
 
-      <section id="compatibility">
-        <h2>Database compatibility</h2>
-        <p>Scriptella 1.8.0 was validated on these migration workflows.</p>
-        <ul>
-          <li><strong>PostgreSQL 17.11 and MariaDB 11.8.8:</strong> Schema generation and simple migration passed in all four same- and cross-engine directions. Flexible execution and recovery passed from PostgreSQL to MariaDB.</li>
-          <li><strong><a href="#h2">H2 2.4.240</a>:</strong> Schema generation, simple migration and flexible recovery passed for H2 to H2 in regular mode.</li>
-          <li><strong><a href="#oracle">Oracle Free 23.26.2</a>:</strong> Schema generation and simple migration passed for Oracle to Oracle, Oracle to PostgreSQL and PostgreSQL to Oracle on the documented scalar scope. Flexible rollback and retry passed in both Oracle-target directions.</li>
-          <li><strong><a href="#mysql">MySQL 8.4.11</a>:</strong> With Connector/J 26.7.0, simple migration passed for MySQL to MySQL, MySQL to PostgreSQL and PostgreSQL to MySQL on the documented scalar scope. Flexible rollback and retry passed on both MySQL-target directions. The cross-engine lanes used PostgreSQL 17.11 and pgjdbc 42.7.13.</li>
-        </ul>
+      <section id="compatibility-considerations">
+        <h2>Compatibility considerations and legacy migrations</h2>
         <p>For other JDBC databases, metadata discovery and generic SQL are best-effort, with one catalog per endpoint. Review the generated qualifiers and connection catalog before attempting execution.</p>
         <p>Review type conversions, sizes, precision and nullability. If the ETL supplies identity values, verify explicit inserts are allowed and adjust sequence state if needed. Generated columns, unresolved required target columns, excluded or missing parents, and foreign-key cycles can require changes to mappings, selection or load order.</p>
         <p>Scriptella 1.8.0 retires DataMigrator generation in the CLI and Ant. Use <code>create-migration</code> for new templates. Previously generated ETL files still run with their original connection configuration. Use 1.7.0 if you need the original generator.</p>

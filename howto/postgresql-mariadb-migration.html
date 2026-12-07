@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Migrate PostgreSQL data to MariaDB | Scriptella</title>
-  <meta name="description" content="Generate, customize, run and verify a PostgreSQL-to-MariaDB migration with Scriptella.">
-  <link rel="canonical" href="https://scriptella.org/howto/postgresql-to-mariadb-migration.html">
+  <title>PostgreSQL and MariaDB Migration | Scriptella</title>
+  <meta name="description" content="Migrate data between PostgreSQL and MariaDB with Scriptella. Generate target schemas, customize ETL files and resume interrupted migrations.">
+  <link rel="canonical" href="https://scriptella.org/howto/postgresql-mariadb-migration.html">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -47,7 +47,7 @@
         <li>
           <a href="index.html">Guides</a>
           <ul>
-            <li><a href="postgresql-to-mariadb-migration.html" aria-current="page">Migrate PostgreSQL to MariaDB</a></li>
+            <li><a href="postgresql-mariadb-migration.html" aria-current="page">PostgreSQL / MariaDB migration</a></li>
             <li><a href="java-etl-scriptella.html">ETL in Java with Scriptella</a></li>
             <li><a href="spring-boot-etl.html">ETL with Spring Boot and Scriptella</a></li>
             <li><a href="csv-to-postgresql.html">Import CSV into PostgreSQL</a></li>
@@ -65,12 +65,13 @@
     </nav>
 
     <article class="page-content">
-      <h1>Migrate PostgreSQL data to MariaDB</h1>
-      <p class="lede">Generate and apply the MariaDB schema, customize the migration ETL, and verify the transferred rows. Requires Scriptella 1.8.0.</p>
-      <aside class="note" aria-label="Migrating to PostgreSQL instead?">
-        <strong>Migrating to PostgreSQL instead?</strong>
-        <p>This walkthrough uses PostgreSQL as the source and MariaDB as the target for demonstration purposes. Scriptella supports migration in both directions, as well as migrations involving MySQL, Oracle and H2. The same workflow applies: generate the target schema, customize the ETL, execute and verify.</p>
-        <p>See the <a href="../reference/database-migration.html">database migration reference</a> for supported migration paths and database-specific considerations.</p>
+      <h1>Migrate data between PostgreSQL and MariaDB</h1>
+      <p class="lede">Generate and apply the target schema, customize the migration ETL, and verify the transferred rows. Requires Scriptella 1.8.0 or later.</p>
+      <aside class="note" aria-labelledby="migration-directions">
+        <strong id="migration-directions"><span aria-hidden="true">↔</span> Migration works in both directions</strong>
+        <p>Scriptella supports migrations between PostgreSQL and MariaDB in either direction. This walkthrough uses PostgreSQL as the source and MariaDB as the target.</p>
+        <p>The same workflow applies to supported migrations involving MySQL, Oracle and H2.</p>
+        <p><a href="../reference/database-migration.html#compatibility">Explore supported database migrations</a></p>
       </aside>
 
       <h2 id="fixture">Start the fixture databases</h2>
