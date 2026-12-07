@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migrate PostgreSQL data to MariaDB | Scriptella</title>
+  <meta name="description" content="Generate, customize, run and verify a PostgreSQL-to-MariaDB migration with Scriptella.">
+  <link rel="canonical" href="https://scriptella.org/howto/postgresql-to-mariadb-migration.html">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="../favicon-192.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../style.css?v=20261129">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <div class="site-header__inner">
+        <a class="site-logo" href="../index.html" aria-label="Scriptella home">
+          <img class="site-logo__dark" src="../images/scriptella-logo.svg" width="190" height="38" alt="Scriptella">
+          <img class="site-logo__light" src="../images/scriptella-logo-light.svg" width="190" height="38" alt="Scriptella">
+        </a>
+        <ul>
+          <li><a href="../reference/index.html" aria-current="true">Documentation</a></li>
+          <li><a href="../tutorial.html">Tutorial</a></li>
+          <li><a href="../installation.html">Install</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+        </ul>
+        <div class="header-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-current="system" aria-label="Color theme: System. Switch to Light." title="System theme: switch to Light">
+          <span class="visually-hidden">Change color theme</span>
+        </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-shell docs-layout">
+    <nav class="docs-nav" aria-label="Documentation navigation">
+      <h2>Documentation</h2>
+      <ul>
+        <li><a href="../reference/index.html">Reference</a></li>
+        <li><a href="../reference/drivers.html">Drivers</a></li>
+        <li><a href="../reference/database-migration.html">Database migration</a></li>
+        <li>
+          <a href="index.html">Guides</a>
+          <ul>
+            <li><a href="postgresql-to-mariadb-migration.html" aria-current="page">Migrate PostgreSQL to MariaDB</a></li>
+            <li><a href="java-etl-scriptella.html">ETL in Java with Scriptella</a></li>
+            <li><a href="spring-boot-etl.html">ETL with Spring Boot and Scriptella</a></li>
+            <li><a href="csv-to-postgresql.html">Import CSV into PostgreSQL</a></li>
+            <li><a href="postgresql-to-json.html">Export PostgreSQL to JSON</a></li>
+            <li><a href="create-database.html">Create and initialize a database</a></li>
+            <li><a href="initialize-database.html">Initialize on application startup</a></li>
+            <li><a href="migrate-from-ant.html">Migrate from the Ant SQL task</a></li>
+            <li><a href="../compare/spring-batch.html">Scriptella vs Spring Batch</a></li>
+          </ul>
+        </li>
+        <li><a href="../faq.html">FAQ</a></li>
+        <li><a href="../docs/api/index.html">API documentation</a></li>
+        <li><a href="../docs/dtd/index.html">DTD documentation</a></li>
+      </ul>
+    </nav>
+
+    <article class="page-content">
+      <h1>Migrate PostgreSQL data to MariaDB</h1>
+      <p class="lede">Generate and apply the MariaDB schema, customize the migration ETL, and verify the transferred rows. Requires Scriptella 1.8.0.</p>
+      <aside class="note" aria-label="Migrating to PostgreSQL instead?">
+        <strong>Migrating to PostgreSQL instead?</strong>
+        <p>This walkthrough uses PostgreSQL as the source and MariaDB as the target for demonstration purposes. Scriptella supports migration in both directions, as well as migrations involving MySQL, Oracle and H2. The same workflow applies: generate the target schema, customize the ETL, execute and verify.</p>
+        <p>See the <a href="../reference/database-migration.html">database migration reference</a> for supported migration paths and database-specific considerations.</p>
+      </aside>
+
+      <h2 id="fixture">Start the fixture databases</h2>
+      <p>Use Docker and a POSIX shell in a new working directory. The fixture uses PostgreSQL 17.11 and MariaDB 11.8.8, published on loopback ports 55432 and 53306. Place PostgreSQL JDBC 42.7.14 and MariaDB Connector/J 3.5.10 in the Scriptella distribution's <code>lib/</code> directory and add its <code>bin/</code> directory to PATH.</p>
+      <p>The commands below name the PostgreSQL container <code>scriptella-demo-pg</code> and the MariaDB container <code>scriptella-demo-ma</code>. Later commands use these names to check readiness, run SQL, and remove the containers.</p>
+      <pre><code id="start-fixtures">docker run -d --name scriptella-demo-pg -p 127.0.0.1:55432:5432 \
+  -e POSTGRES_DB=demo -e POSTGRES_USER=demo -e POSTGRES_PASSWORD=DEMO_PASSWORD \
+  postgres:17.11-alpine3.24
+docker run -d --name scriptella-demo-ma -p 127.0.0.1:53306:3306 \
+  -e MARIADB_DATABASE=demo -e MARIADB_USER=demo -e MARIADB_PASSWORD=DEMO_PASSWORD \
+  -e MARIADB_RANDOM_ROOT_PASSWORD=1 mariadb:11.8.8</code></pre>
+      <p>Wait until both readiness commands succeed, then create and seed the source tables. The target starts empty.</p>
+      <pre><code>docker exec scriptella-demo-pg pg_isready -h 127.0.0.1 -U demo -d demo
+docker exec scriptella-demo-ma healthcheck.sh --connect --innodb_initialized</code></pre>
+      <pre><code id="load-fixtures">docker exec -i scriptella-demo-pg psql -v ON_ERROR_STOP=1 -U demo -d demo &lt;&lt;'SQL'
+CREATE TABLE z_customer (id integer PRIMARY KEY, name varchar(40) NOT NULL);
+CREATE TABLE a_purchase (
+    id integer PRIMARY KEY,
+    customer_id integer NOT NULL REFERENCES z_customer(id),
+    amount decimal(8,2) NOT NULL
+);
+INSERT INTO z_customer VALUES (1, 'Ada'), (2, 'Lin');
+INSERT INTO a_purchase VALUES (10, 2, 0.00), (11, 1, 12.35), (12, 2, 99.99);
+SQL</code></pre>
+
+      <h2 id="schema">Generate and apply the target schema</h2>
+      <p>Generate MariaDB SQL from the live PostgreSQL metadata. The <a href="../reference/database-migration.html#create-schema">schema generation command</a> needs no target connection.</p>
+      <pre><code id="generate-schema">scriptella.sh create-schema \
+  --source 'jdbc:postgresql://127.0.0.1:55432/demo?user=demo&amp;password=DEMO_PASSWORD' \
+  --dialect mariadb --output schema.sql</code></pre>
+      <p>Review <code>schema.sql</code> and any diagnostics. This fixture's SQL creates both tables and their foreign key and applies without edits. The generated table names are unqualified, so select the target database when applying the file.</p>
+      <pre><code id="apply-schema">docker exec -i scriptella-demo-ma \
+  mariadb -udemo -pDEMO_PASSWORD demo &lt; schema.sql</code></pre>
+
+      <h2 id="simple">Generate and edit a simple migration</h2>
+      <p>Use the live endpoints to generate the file. The customer load comes first because purchases refer to customers. Review the description and generated SELECT and INSERT statements.</p>
+      <pre><code id="generate-simple">scriptella.sh create-migration \
+  --source 'jdbc:postgresql://127.0.0.1:55432/demo?user=demo&amp;password=DEMO_PASSWORD' \
+  --target 'jdbc:mariadb://127.0.0.1:53306/demo?user=demo&amp;password=DEMO_PASSWORD' \
+  --output migrate.etl.xml</code></pre>
+      <p>In <code>migrate.etl.xml</code>, uncomment the properties include after <code>&lt;/description&gt;</code> and before the connections.</p>
+      <pre><code id="properties-include" class="language-xml">&lt;properties&gt;
+    &lt;include href="migration.properties"/&gt;
+&lt;/properties&gt;</code></pre>
+      <p>Create <code>migration.properties</code> alongside the ETL using the disposable fixture values.</p>
+      <pre><code id="runtime-properties">source.driver=org.postgresql.Driver
+source.url=jdbc:postgresql://127.0.0.1:55432/demo
+source.user=demo
+source.password=DEMO_PASSWORD
+target.driver=org.mariadb.jdbc.Driver
+target.url=jdbc:mariadb://127.0.0.1:53306/demo
+target.user=demo
+target.password=DEMO_PASSWORD</code></pre>
+      <aside class="note" aria-label="Externalizing connection settings">
+        <strong>Externalizing connection settings</strong>
+        <p>For a real migration, use <code>--source-password-env</code> and <code>--target-password-env</code> to keep passwords out of JDBC URLs. Export the runtime connection settings in your shell, then reference them in <code>migration.properties</code>.</p>
+        <pre><code>source.url=${env.SOURCE_URL}
+source.password=${env.SOURCE_PASSWORD}</code></pre>
+        <p>Scriptella reads these variables when the ETL runs. Use separate variables for the target.</p>
+      </aside>
+      <p>Make these three edits to the generated XML.</p>
+      <ul>
+        <li>In the customer query, replace <code>"name" AS c2</code> with <code>UPPER("name") AS c2</code>. The existing target binding <code>?{c2}</code> will receive the transformed value.</li>
+        <li>After <code>FROM "public"."a_purchase"</code>, add <code>WHERE "id" != 12</code> to copy only the first two purchases.</li>
+        <li>In the target connection body, add <code>statement.batchSize=2</code> on a new line to batch the repeated inserts in this small fixture.</li>
+      </ul>
+      <pre><code id="run-simple">scriptella.sh migrate.etl.xml</code></pre>
+      <p>Query the target through a fresh connection. Expect two customers and two purchases, with uppercase names in the joined rows.</p>
+      <pre><code id="verify-target">docker exec -i scriptella-demo-ma \
+  mariadb --batch --skip-column-names -udemo -pDEMO_PASSWORD demo &lt;&lt;'SQL'
+SELECT (SELECT COUNT(*) FROM z_customer), (SELECT COUNT(*) FROM a_purchase);
+SELECT p.id, c.name, p.amount
+  FROM a_purchase p JOIN z_customer c ON p.customer_id = c.id
+  ORDER BY p.id;
+SQL</code></pre>
+      <pre><code>2    2
+10   LIN   0.00
+11   ADA   12.35</code></pre>
+
+      <h2 id="flexible">Continue a flexible migration</h2>
+      <p>For this disposable fixture, clear the target in dependency order before trying flexible mode. Generate a fresh directory, reuse the connection properties and apply its progress-table SQL.</p>
+      <pre><code id="generate-flexible">docker exec -i scriptella-demo-ma \
+  mariadb -udemo -pDEMO_PASSWORD demo -e 'DELETE FROM a_purchase; DELETE FROM z_customer;'
+scriptella.sh create-migration --mode flexible \
+  --source 'jdbc:postgresql://127.0.0.1:55432/demo?user=demo&amp;password=DEMO_PASSWORD' \
+  --target 'jdbc:mariadb://127.0.0.1:53306/demo?user=demo&amp;password=DEMO_PASSWORD' \
+  --output migration
+cp migration.properties migration/migration.properties
+docker exec -i scriptella-demo-ma \
+  mariadb -udemo -pDEMO_PASSWORD demo &lt; migration/setup-progress.sql</code></pre>
+      <p>Flexible mode commits one table per step and retries replay the entire incomplete table. See the <a href="../reference/index.html#Performance+and+batching">JDBC batching and fetch-size settings</a> for larger tables.</p>
+      <p>Execute only the first step, then start the full runner. It should report the customer step as already completed and copy the purchases. These fresh templates use the original source values and include all three purchases.</p>
+      <pre><code id="run-flexible">scriptella.sh migration/001-z_customer.etl.xml
+sh migration/run-migration.sh</code></pre>
+      <p>Repeat the target query to verify two customers, three purchases, and joined rows <code>10 Lin 0.00</code>, <code>11 Ada 12.35</code> and <code>12 Lin 99.99</code>. If a real step fails, fix the cause and rerun the same shell command. See <a href="../reference/database-migration.html#manual-reset">manual reset</a> if you need to replay a completed step.</p>
+      <p>Remove the disposable containers and their volumes when finished.</p>
+      <pre><code id="remove-fixtures">docker rm -fv scriptella-demo-pg scriptella-demo-ma</code></pre>
+
+      <!-- GitHub star prompt: keep in sync with github-prompt.html -->
+      <aside class="github-prompt" aria-label="Support Scriptella">
+        <p>Scriptella useful? <a href="https://github.com/scriptella/scriptella-etl">Star it on GitHub</a> to help others discover it.</p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Scriptella</strong> · Licensed under the Apache License, Version 2.0.</p>
+      <p class="site-footer__credit">Built by <a class="pvrlabs-wordmark" href="https://pvrlabs.xyz" aria-label="PVR Labs"><span class="pvrlabs-wordmark__accent">PVR</span><span class="pvrlabs-wordmark__light">Labs</span></a></p>
+      <nav aria-label="Footer navigation">
+        <ul>
+          <li><a href="../reference/index.html">Documentation</a></li>
+          <li><a href="../faq.html">FAQ</a></li>
+          <li><a href="../docs/api/index.html">API Docs</a></li>
+          <li><a href="../docs/dtd/index.html">DTD Reference</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+          <li><a href="../benchmarks.html">Benchmarks</a></li>
+          <li><a href="../changes.html">Change History</a></li>
+          <li><a href="../license.html">License</a></li>
+          <li><a href="../support.html">Support</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <!-- StatCounter: existing Scriptella project configuration -->
+  <script>
+    var sc_project = 10775960;
+    var sc_invisible = 1;
+    var sc_security = "53eaed1c";
+  </script>
+  <script defer src="https://secure.statcounter.com/counter/counter.js"></script>
+  <!-- End StatCounter -->
+</body>
+</html>

@@ -78,9 +78,11 @@
       <ul>
         <li><a href="../reference/index.html">Reference</a></li>
         <li><a href="../reference/drivers.html">Drivers</a></li>
+        <li><a href="../reference/database-migration.html">Database migration</a></li>
         <li>
           <a href="../howto/index.html">Guides</a>
           <ul>
+            <li><a href="../howto/postgresql-to-mariadb-migration.html">Migrate PostgreSQL to MariaDB</a></li>
             <li><a href="../howto/java-etl-scriptella.html">ETL in Java with Scriptella</a></li>
             <li><a href="../howto/spring-boot-etl.html">ETL with Spring Boot and Scriptella</a></li>
             <li><a href="../howto/csv-to-postgresql.html">Import CSV into PostgreSQL</a></li>
@@ -178,25 +180,21 @@ Job importContacts(JobRepository repository, DataSource dataSource,
       <h2>What happens if the job fails?</h2>
       <p>Suppose a temporary database error stops the load while writing row 251. With the Scriptella configuration above, the PostgreSQL transaction rolls back and a new run reads the file from the beginning. Spring Batch has already committed rows 1–200. When you restart the same failed job instance with the same input and the reader state intact, the step starts again at row 201. The example fails the step on an error. Retry and skip rules are separate configuration choices. See the <a href="https://docs.spring.io/spring-batch/reference/6.0/step/chunk-oriented-processing/restart.html">Spring Batch restart documentation</a>.</p>
 
-      <aside class="note" aria-label="Under consideration for future Scriptella releases">
-        <strong>Under consideration for future Scriptella releases</strong>
-        <ul>
-          <li>Optional checkpoints that could let reruns skip previously completed queries or scripts. <a href="https://github.com/scriptella/scriptella-etl/issues/80">Checkpointing proposal</a></li>
-          <li>Schema inspection and generation of editable database migration artifacts. <a href="https://github.com/scriptella/scriptella-etl/issues/79">Database migration proposal</a></li>
-        </ul>
-        <p>Scope and release timing are open.</p>
+      <aside class="note" aria-label="Scriptella migration and checkpointing">
+        <p><strong>Available in Scriptella 1.8.0:</strong> Inspect schemas, generate editable target DDL, and generate resumable database migrations. The migration runner skips completed tables and retries an incomplete table from the beginning. See the <a href="../reference/database-migration.html">database migration reference</a>.</p>
+        <p><strong>Future consideration:</strong> Native checkpoint-based execution for general ETL jobs remains a <a href="https://github.com/scriptella/scriptella-etl/issues/80">proposal</a>.</p>
       </aside>
 
       <h2>Comparison at a glance</h2>
       <div class="table-scroll">
         <table>
           <thead>
-            <tr><th scope="col">Decision</th><th scope="col">Scriptella 1.7.0</th><th scope="col">Spring Batch 6.0</th></tr>
+            <tr><th scope="col">Decision</th><th scope="col">Scriptella 1.8.0</th><th scope="col">Spring Batch 6.0</th></tr>
           </thead>
           <tbody>
             <tr><th scope="row">Job definition</th><td>XML connections, queries, and scripts</td><td>Spring-managed jobs, steps, readers, and writers</td></tr>
             <tr><th scope="row">Commit boundary</th><td>One PostgreSQL transaction in this example. JDBC batching and intermediate commits can be configured separately.</td><td>One transaction per chunk of up to 100 contacts in this example</td></tr>
-            <tr><th scope="row">Recovery state</th><td>Replay the input or track progress explicitly.</td><td>A persistent repository and stateful reader support checkpoint-based restart.</td></tr>
+            <tr><th scope="row">Recovery state</th><td>Replay the input or track progress explicitly. Generated resumable migrations track completed tables.</td><td>A persistent repository and stateful reader support checkpoint-based restart.</td></tr>
             <tr><th scope="row">Error policy</th><td>Define SQL or script behavior and handle whole-job retries in the launcher or scheduler.</td><td>Configure retry or skip policies for selected exceptions.</td></tr>
             <tr><th scope="row">Concurrent work</th><td>Split independent ETL runs and coordinate them externally.</td><td>Run independent steps in parallel or partition a step into separate worker executions.</td></tr>
           </tbody>

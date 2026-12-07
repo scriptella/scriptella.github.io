@@ -20,7 +20,7 @@
   <url><loc>https://scriptella.org/howto/java-etl-scriptella.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://scriptella.org/howto/csv-to-postgresql.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://scriptella.org/howto/postgresql-to-json.html</loc><lastmod>2026-11-23</lastmod></url>
-  <url><loc>https://scriptella.org/howto/database-migration.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://scriptella.org/howto/postgresql-to-mariadb-migration.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://scriptella.org/howto/create-database.html</loc><lastmod>2026-11-23</lastmod></url>
   <url><loc>https://scriptella.org/howto/initialize-database.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://scriptella.org/howto/migrate-from-ant.html</loc><lastmod>2026-10-07</lastmod></url>
