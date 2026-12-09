@@ -79,6 +79,7 @@
           <li><a href="#create-schema">Generate target schema SQL</a></li>
           <li><a href="#create-migration">Generate a migration</a></li>
           <li><a href="#flexible">Run and resume flexible migrations</a></li>
+          <li><a href="#migrating-large-datasets">Migrating large datasets</a></li>
           <li><a href="#h2">Migrate an H2 database</a></li>
           <li><a href="#oracle">Migrate an Oracle database</a></li>
           <li><a href="#mysql">Migrate a MySQL database</a></li>
@@ -162,7 +163,7 @@
 &lt;/properties&gt;</code></pre>
         <p>For a rename such as <code>email</code> to <code>contact</code>, select the source value with an alias, add the destination column to the INSERT list, and add a bound parameter for that alias in the same VALUES position. If a required rename caused the table to be omitted, use a source-only draft and edit the target qualifier and mapping.</p>
         <p>Keep credentials out of JDBC URLs and version control. Runtime properties can use <code>${env.SOURCE_PASSWORD}</code> and <code>${env.TARGET_PASSWORD}</code>. The generation-time <code>--source-password-env</code> and <code>--target-password-env</code> arguments take environment variable names.</p>
-        <p>Review mappings and constraints before running <code>scriptella.sh migrate.etl.xml</code>. Simple mode has no resume tracking. Edit source projections and filters or target statements directly. Preserve the generated projection aliases used by target parameter bindings. Configure JDBC batching with <code>statement.batchSize</code> in the target connection body.</p>
+        <p>Review mappings and constraints before running <code>scriptella.sh migrate.etl.xml</code>. Simple mode has no resume tracking. Edit source projections and filters or target statements directly. Preserve the generated projection aliases used by target parameter bindings.</p>
       </section>
 
       <section id="flexible">
@@ -173,11 +174,18 @@
           <li>Run <code>sh migration/run-migration.sh</code> with <code>scriptella.sh</code> on PATH or its absolute path in the <code>SCRIPTELLA</code> environment variable. Individual ETLs can also run through the launcher once their prerequisites are satisfied.</li>
           <li>After a failure, fix its cause and rerun the same shell command. The runner stops at the first failed step. On restart, the completion check skips steps with committed markers for the same migration ID and step ID.</li>
         </ol>
-        <p>Each table is one target transaction. Retrying an incomplete step replays the whole table. See the <a href="index.html#Performance+and+batching">JDBC batching and fetch-size settings</a> for larger tables.</p>
+        <p>Each table is one target transaction. Retrying an incomplete step replays the whole table. See <a href="#migrating-large-datasets">Migrating large datasets</a> for tuning.</p>
         <p>Keep source data stable for the migration and retries. Use one active runner per migration ID, including direct step invocations. Keep the completion check first and the business inserts and completion write in the same target transaction. Use transactional tables and avoid autocommit, intermediate commits or DDL that can commit implicitly.</p>
         <p>Generation assigns a fresh migration ID by default. Use <code>--migration-id ID</code> when deliberately regenerating the same migration for the same target and progress table. IDs accept 1–64 lowercase ASCII letters, digits, underscores and hyphens. Step IDs identify qualified table pairs and survive renumbering.</p>
         <h3 id="manual-reset">Reset a completed step</h3>
         <p>Stop execution and identify the affected steps and downstream dependencies. Restore their business rows to a state safe for replay, handling dependent rows first. In the same target transaction where supported, delete only the corresponding progress rows using both <code>migration_id</code> and <code>step_id</code> from the generated README. Resume in dependency order. Deleting a marker alone can replay inserts over existing rows.</p>
+      </section>
+
+      <section id="migrating-large-datasets">
+        <h2>Migrating large datasets</h2>
+        <p>Enable JDBC batching for repeated inserts, consider driver-specific batch optimizations, and tune the source fetch size. Prefer flexible mode when batching tables with foreign-key dependencies. In simple mode, a child batch can execute while parent inserts are still queued, violating foreign-key load order. Flexible mode skips committed tables on retry and replays an interrupted table from the beginning.</p>
+        <p>For selected very large tables, consider a native bulk loader. Commit parent rows before loading dependent tables. Track completion and recover native loads independently, then run dependent ETL steps once those loads have committed.</p>
+        <p>Verify row counts and representative values on the target. See the <a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/database-migration.md#migrating-large-datasets">detailed guidance for migrating large datasets</a> for configuration, load sequencing, and verification.</p>
       </section>
 
       <section id="h2">
