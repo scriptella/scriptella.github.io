@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Open-Source Database Migration | Scriptella ETL</title>
+  <desc id="description">Data flows from a source database through Scriptella ETL to a target database. Generate the target schema, review and customize ETL, then execute and resume.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #f5f8ff; }
+      .secondary { fill: #b5c8df; }
+      .brand { fill: #63d9f3; font-weight: 700; }
+      .label { font-size: 32px; font-weight: 700; }
+      .detail { font-size: 24px; }
+      .source { color: #7cb4ff; }
+      .destination { color: #53e0c2; }
+    </style>
+    <g id="database" stroke="currentColor" stroke-width="3.5">
+      <path d="M-40 0v50a40 14 0 0 0 80 0V0" fill="#112943"/>
+      <ellipse rx="40" ry="14" fill="#183752"/>
+      <path d="M-40 25a40 14 0 0 0 80 0" fill="none"/>
+    </g>
+    <path id="arrow" d="M0 0h72m-15-15L72 0 57 15" fill="none" stroke="#76c4da" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <rect width="1200" height="630" fill="#09192c"/>
+  <text class="brand" x="68" y="70" font-size="27">Scriptella ETL</text>
+  <text x="65" y="153" font-size="59" font-weight="700">Open-Source Database Migration</text>
+  <text class="secondary" x="68" y="203" font-size="34">Editable SQL, schema generation, resumable ETL</text>
+
+  <g text-anchor="middle">
+    <g class="source" transform="translate(198 308)">
+      <use href="#database"/>
+      <text class="label" y="112">Source</text>
+      <text class="detail secondary" y="144">Database</text>
+    </g>
+    <use href="#arrow" x="320" y="342"/>
+    <g transform="translate(600 342)">
+      <rect x="-164" y="-85" width="328" height="170" rx="16" fill="#102b45" stroke="#3989ab" stroke-width="2"/>
+      <text class="label" y="-36">Scriptella ETL</text>
+      <path d="M-132 -19h264" stroke="#28435e" stroke-width="2"/>
+      <g class="detail secondary">
+        <text y="11">Generate target schema</text>
+        <text y="41">Review and customize ETL</text>
+        <text y="71">Execute and resume</text>
+      </g>
+    </g>
+    <use href="#arrow" x="808" y="342"/>
+    <g class="destination" transform="translate(1002 308)">
+      <use href="#database"/>
+      <text class="label" y="112">Target</text>
+      <text class="detail secondary" y="144">Database</text>
+    </g>
+  </g>
+
+  <path d="M68 495h1064" stroke="#28435e" stroke-width="2"/>
+  <g font-size="25" font-weight="700" text-anchor="middle">
+    <text x="234" y="544">Schema Generation</text>
+    <text x="600" y="544">Editable ETL</text>
+    <text x="966" y="544">Resumable Migrations</text>
+  </g>
+  <path d="M418 523v26m364-26v26" stroke="#28435e" stroke-width="2"/>
+  <text class="secondary" x="600" y="578" text-anchor="middle" font-size="22">PostgreSQL · MariaDB · MySQL · Oracle · H2</text>
+  <text class="secondary" x="600" y="608" text-anchor="middle" font-size="22">scriptella.org</text>
+</svg>
