@@ -3,54 +3,51 @@
   <desc id="description">Open-source database migration with Scriptella. Data flows from PostgreSQL through Scriptella ETL to MariaDB.</desc>
   <defs>
     <style>
-      text { font-family: Arial, Helvetica, sans-serif; fill: #f5f8ff; }
-      .secondary { fill: #b5c8df; }
-      .brand { fill: #63d9f3; font-weight: 700; }
+      svg { font-family: Arial, Helvetica, sans-serif; fill: #202320; }
+      .secondary { fill: #4d534e; }
+      .brand { fill: #197a43; font-weight: 700; }
       .label { font-size: 32px; font-weight: 700; }
       .detail { font-size: 24px; }
-      .source { color: #7cb4ff; }
-      .destination { color: #53e0c2; }
     </style>
-    <g id="database" stroke="currentColor" stroke-width="3.5">
-      <path d="M-40 0v50a40 14 0 0 0 80 0V0" fill="#112943"/>
-      <ellipse rx="40" ry="14" fill="#183752"/>
+    <g id="database" stroke="#197a43" stroke-width="3.5">
+      <path d="M-40 0v50a40 14 0 0 0 80 0V0" fill="#e7f2ec"/>
+      <ellipse rx="40" ry="14" fill="#dcece2"/>
       <path d="M-40 25a40 14 0 0 0 80 0" fill="none"/>
     </g>
-    <path id="arrow" d="M0 0h72m-15-15L72 0 57 15" fill="none" stroke="#76c4da" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="arrow" d="M0 0h72m-15-15L72 0 57 15" fill="none" stroke="#197a43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </defs>
 
-  <rect width="1200" height="630" fill="#09192c"/>
+  <rect width="1200" height="630" fill="#f7f8f7"/>
   <text class="brand" x="68" y="70" font-size="27">Scriptella ETL</text>
   <text x="65" y="153" font-size="59" font-weight="700">PostgreSQL and MariaDB Migration</text>
   <text class="secondary" x="68" y="203" font-size="34">Open-Source Database Migration</text>
 
   <g text-anchor="middle">
-    <!-- Change the endpoint labels and accent colors when reusing the diagram. -->
-    <g class="source" transform="translate(198 308)">
+    <g transform="translate(198 308)">
       <use href="#database"/>
       <text class="label" y="112">PostgreSQL</text>
       <text class="detail secondary" y="144">Database</text>
     </g>
     <use href="#arrow" x="320" y="342"/>
     <g transform="translate(600 342)">
-      <rect x="-164" y="-66" width="328" height="132" rx="16" fill="#102b45" stroke="#3989ab" stroke-width="2"/>
+      <rect x="-164" y="-66" width="328" height="132" rx="16" fill="#e7f2ec" stroke="#78877d" stroke-width="2"/>
       <text class="label" y="-3">Scriptella ETL</text>
       <text class="detail secondary" y="32">Processing</text>
     </g>
     <use href="#arrow" x="808" y="342"/>
-    <g class="destination" transform="translate(1002 308)">
+    <g transform="translate(1002 308)">
       <use href="#database"/>
       <text class="label" y="112">MariaDB</text>
       <text class="detail secondary" y="144">Database</text>
     </g>
   </g>
 
-  <path d="M68 495h1064" stroke="#28435e" stroke-width="2"/>
+  <path d="M68 495h1064" stroke="#d6dbd7" stroke-width="2"/>
   <g font-size="25" font-weight="700" text-anchor="middle">
     <text x="234" y="544">Schema Generation</text>
     <text x="600" y="544">Editable ETL</text>
     <text x="966" y="544">Resumable Migrations</text>
   </g>
-  <path d="M418 523v26m364-26v26" stroke="#28435e" stroke-width="2"/>
+  <path d="M418 523v26m364-26v26" stroke="#d6dbd7" stroke-width="2"/>
   <text class="secondary" x="600" y="598" text-anchor="middle" font-size="22">scriptella.org</text>
 </svg>
