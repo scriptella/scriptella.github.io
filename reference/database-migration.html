@@ -175,8 +175,17 @@
           <li>After a failure, fix its cause and rerun the same shell command. The runner stops at the first failed step. On restart, the completion check skips steps with committed markers for the same migration ID and step ID.</li>
         </ol>
         <p>Each table is one target transaction. Retrying an incomplete step replays the whole table. See <a href="#migrating-large-datasets">Migrating large datasets</a> for tuning.</p>
-        <p>Keep source data stable for the migration and retries. Use one active runner per migration ID, including direct step invocations. Keep the completion check first and the business inserts and completion write in the same target transaction. Use transactional tables and avoid autocommit, intermediate commits or DDL that can commit implicitly.</p>
+        <p>Use one active runner per migration ID, including direct step invocations. Keep the completion check first and the business inserts and completion write in the same target transaction. Use transactional tables and avoid autocommit, intermediate commits or DDL that can commit implicitly.</p>
         <p>Generation assigns a fresh migration ID by default. Use <code>--migration-id ID</code> when deliberately regenerating the same migration for the same target and progress table. IDs accept 1–64 lowercase ASCII letters, digits, underscores and hyphens. Step IDs identify qualified table pairs and survive renumbering.</p>
+        <h3 id="source-data-consistency">Source data consistency</h3>
+        <p>Flexible mode runs each table in a target transaction and tracks completion. It leaves source snapshot consistency across tables and retries to you. Source changes during migration can leave the destination with inconsistent data, missing rows or foreign-key violations. Decide how to handle source writes before starting.</p>
+        <ul>
+          <li>Suspend source writes for the duration of the migration, including retries.</li>
+          <li>Migrate from a stable database snapshot or restored backup.</li>
+          <li>For minimal downtime, perform an initial load followed by change synchronization using additional tooling or custom scripts.</li>
+        </ul>
+        <p>Per-table retries are easier to reason about when they read the same source dataset. If the source has changed, review completed tables and their dependencies before resuming.</p>
+        <p>A stable snapshot captures data only as of its creation. Before cutover, decide when source writes will stop, how to reconcile any changes made after the snapshot, and how to validate the destination, for example by comparing row counts and representative values. Complete reconciliation and validation before switching application traffic.</p>
         <h3 id="manual-reset">Reset a completed step</h3>
         <p>Stop execution and identify the affected steps and downstream dependencies. Restore their business rows to a state safe for replay, handling dependent rows first. In the same target transaction where supported, delete only the corresponding progress rows using both <code>migration_id</code> and <code>step_id</code> from the generated README. Resume in dependency order. Deleting a marker alone can replay inserts over existing rows.</p>
       </section>
