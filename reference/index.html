@@ -752,10 +752,11 @@ executor.execute();</code></pre>
           </table>
         </div>
         <h3>Runnable applications</h3>
-        <p>The <a href="https://github.com/scriptella/scriptella-examples">Scriptella examples repository</a> includes two runnable applications:</p>
+        <p>The <a href="https://github.com/scriptella/scriptella-examples">Scriptella examples repository</a> includes runnable applications:</p>
         <ul>
           <li>The <a href="https://github.com/scriptella/scriptella-examples/tree/master/spring-boot">Spring Boot application</a> embeds Scriptella to import CSV through an application-managed DataSource.</li>
           <li>The <a href="https://github.com/scriptella/scriptella-examples/tree/master/coilbase">CoilBase contact import service</a> accepts CSV over HTTP, uses Scriptella to normalize and upsert contacts, and returns the accumulated records through a JSON endpoint.</li>
+          <li>The <a href="https://github.com/scriptella/scriptella-examples/tree/master/schema-evolution">schema evolution example</a> demonstrates incremental database upgrades with a stored schema version and embedded Java execution.</li>
         </ul>
       </section>
 
@@ -779,7 +780,7 @@ executor.execute();</code></pre>
 
         <section id="Using+Scriptella+as+a+Database+Schema+Evolution+Tool">
           <h3>Using Scriptella as a database schema evolution tool</h3>
-          <p>The <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/dbupgrade">DB Upgrade example</a> includes scripts and instructions for upgrading and downgrading a database. A basic upgrade framework needs to:</p>
+          <p>The <a href="https://github.com/scriptella/scriptella-examples/tree/master/schema-evolution">standalone schema evolution example</a> is the recommended starting point for automatic, database-backed schema version management and incremental database upgrades. The historical <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.8.0/samples/dbupgrade">DB Upgrade example</a> remains a reference for explicit source and target version upgrades and downgrades. A basic upgrade framework needs to:</p>
           <ul>
             <li>Create and initialize the current schema when no database exists.</li>
             <li>Apply incremental updates that migrate an existing database from version X to version Y.</li>
