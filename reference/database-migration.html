@@ -181,7 +181,7 @@
         <h3 id="source-data-consistency">Source data consistency</h3>
         <p>Flexible mode runs each table in a target transaction and tracks completion. It leaves source snapshot consistency across tables and retries to you. Source changes during migration can leave the destination with inconsistent data, missing rows or foreign-key violations. Decide how to handle source writes before starting.</p>
         <ul>
-          <li>Suspend source writes for the duration of the migration, including retries.</li>
+          <li>Suspend source writes for the duration of the migration, including retries. When suspending source writes, account for all write paths, including background queue workers, scheduled jobs, and external integrations, not just application traffic.</li>
           <li>Migrate from a stable database snapshot or restored backup.</li>
           <li>For minimal downtime, perform an initial load followed by change synchronization using additional tooling or custom scripts.</li>
         </ul>
