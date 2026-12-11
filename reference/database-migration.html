@@ -70,12 +70,13 @@
     <article class="page-content">
       <h1>Database migration</h1>
       <p class="lede">Scriptella helps you copy selected tables from one database to another. It reads the source schema and generates editable SQL to create tables on the target and ETL files to copy the rows.</p>
-      <p>Review the generated files before running them. You can adjust type mappings, filter or transform rows, and choose a single ETL file or a resumable workflow that skips completed tables. You can also export the source schema as JSON for documentation or comparison. These features are available in Scriptella 1.8.0 and later.</p>
+      <p>Review the generated files before running them. You can adjust type mappings, filter or transform rows, and choose a single ETL file or a resumable workflow that skips completed tables. You can also export the source schema as JSON for documentation or comparison. The migration commands require Scriptella 1.8.0 or later.</p>
 
       <nav class="on-this-page" aria-label="On this page">
         <h2>On this page</h2>
         <ul>
-          <li><a href="#compatibility">Supported database migrations</a></li>
+          <li><a href="#compatibility">Tested database migrations</a></li>
+          <li><a href="#planning">Planning a database migration</a></li>
           <li><a href="#inspect">Inspect a database</a></li>
           <li><a href="#create-schema">Generate target schema SQL</a></li>
           <li><a href="#create-migration">Generate a migration</a></li>
@@ -89,8 +90,8 @@
       </nav>
 
       <section id="compatibility">
-        <h2>Supported database migrations</h2>
-        <p>Scriptella 1.8.0 passed target schema generation and simple migration for the source and target combinations below. The notes identify where flexible rollback and retry were also verified.</p>
+        <h2>Tested database migrations</h2>
+        <p>Scriptella 1.8.0 passed target schema generation and simple migration for the source and target combinations below. The notes identify where flexible rollback and retry were also verified. See the <a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md#migration-certification">migration certification evidence</a> for the JDBC driver versions and artifacts tested.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Tested migration targets">
           <table>
             <thead>
@@ -107,6 +108,12 @@
         </div>
       </section>
 
+      <section id="planning">
+        <h2>Planning a database migration</h2>
+        <p>Scriptella automates repetitive work such as inspecting the source schema and generating target SQL and data-copy ETLs. Complex cross-database migrations may still require application-specific schema adjustments, data transformations, performance tuning, and validation of the migrated data and application behavior.</p>
+        <p>For help reviewing the generated schema or planning and validating a production migration, see <a href="../support.html">commercial support and consulting</a>.</p>
+      </section>
+
       <p>Follow the <a href="../howto/postgresql-mariadb-migration.html">PostgreSQL-to-MariaDB walkthrough</a> to generate, customize, execute and verify a migration.</p>
       <p>Use <code>scriptella.sh --help</code> to discover commands and <code>scriptella.sh COMMAND --help</code> for options, examples and related commands. Inspection reads metadata and the generators write local artifacts. Applying SQL with <a href="index.html#direct-sql"><code>execute-sql</code></a> and running the ETL can change the target. Verify the result through a fresh target connection.</p>
       <p>Read the inspection snapshot and its diagnostics from the JSON file. Generators write summaries to stdout and review diagnostics to stderr. Scripts can check the exit status and read the artifact files directly.</p>
@@ -119,14 +126,14 @@
   --password-env SOURCE_PASSWORD --schema public --output schema.json</code></pre>
         <p>Export the password variable before running the command. Choose a new output file. <code>--catalog</code> and <code>--schema</code> override the connection's current scope where supported. Repeat <code>--include NAME</code> and <code>--exclude NAME</code> to select literal, case-sensitive table names. Exclusions win. Use the equals form, such as <code>--include=-events</code>, for a name starting with a hyphen.</p>
         <h3 id="schema-json">Portable schema JSON</h3>
-        <p>The UTF-8 JSON contains an integer <code>formatVersion</code> (currently <code>1</code>), a <code>source</code> dialect, <code>tables</code> and <code>diagnostics</code>. Table entries identify their catalog, schema and name, and describe ordered columns, normalized and native JDBC types, primary keys and foreign keys. Foreign keys can refer to tables outside the selection. Unavailable metadata can appear as <code>null</code>.</p>
+        <p>Version 1 of the UTF-8 JSON format contains <code>formatVersion</code> set to <code>1</code>, a <code>source</code> dialect, <code>tables</code> and <code>diagnostics</code>. Table entries identify their catalog, schema and name, and describe ordered columns, normalized and native JDBC types, primary keys and foreign keys. Foreign keys can refer to tables outside the selection. Unavailable metadata can appear as <code>null</code>.</p>
         <p>H2 and Oracle snapshots use the <code>h2</code> and <code>oracle</code> dialects. The version 1 reader still accepts snapshots with the <code>generic</code> dialect.</p>
         <p>The snapshot excludes row data, JDBC URLs, credentials and raw connection properties. Review object names and SQL default expressions before sharing. The snapshot reflects metadata reported by the JDBC driver, which may omit details such as generated expressions or conflate native types.</p>
       </section>
 
       <section id="create-schema">
         <h2>Generate target schema SQL</h2>
-        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL, MariaDB, MySQL, H2 or Oracle. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation needs only the source connection. Offline JSON input is outside the 1.8.0 scope.</p>
+        <p><code>create-schema</code> reads live JDBC metadata and writes editable SQL for PostgreSQL, MariaDB, MySQL, H2 or Oracle. Put the source JDBC driver in the distribution's <code>lib/</code> directory. Generation requires a live source connection.</p>
         <pre><code>scriptella.sh create-schema \
   --source jdbc:postgresql://localhost/old --source-user app \
   --source-password-env SOURCE_PASSWORD --source-schema public \
@@ -154,7 +161,7 @@
           <li>Use <code>--source-catalog</code>, <code>--source-schema</code>, <code>--target-catalog</code> and <code>--target-schema</code> to select a scope, or let JDBC supply the current scope. The same <code>--include</code> and <code>--exclude</code> rules apply to source tables.</li>
           <li>Exact names take precedence. The generator reports unique case-insensitive matches, omissions and other review notes in the launcher output and generated ETL. It orders matched tables by target foreign keys.</li>
           <li>Exit status <code>0</code> means generation succeeded and review items may remain. Status <code>1</code> covers generation failures such as no usable loads or an occupied output path. Status <code>3</code> indicates invalid arguments. Use <code>create-migration --help</code> for the full option list.</li>
-          <li>Omit <code>--target</code> to draft a template from the source metadata alone. Configure the real target and review its SQL qualifiers before execution. Offline JSON and mixed live/JSON migration inputs are outside the 1.8.0 command scope.</li>
+          <li>Omit <code>--target</code> to draft a template from the source metadata alone. Configure the real target and review its SQL qualifiers before execution. Supply live JDBC connections for the endpoints you specify.</li>
         </ul>
         <h3 id="simple">Simple mode</h3>
         <p>The generation summary counts unmatched explicit includes separately from omitted tables and still reports success when a usable load is generated. Review omissions and potentially lossy mappings in the generated descriptions and on stderr.</p>
@@ -238,7 +245,7 @@ scriptella.sh create-migration --source jdbc:h2:file:./source --source-user sa \
         <h2>Compatibility considerations and legacy migrations</h2>
         <p>For other JDBC databases, metadata discovery and generic SQL are best-effort, with one catalog per endpoint. Review the generated qualifiers and connection catalog before attempting execution.</p>
         <p>Review type conversions, sizes, precision and nullability. If the ETL supplies identity values, verify explicit inserts are allowed and adjust sequence state if needed. Generated columns, unresolved required target columns, excluded or missing parents, and foreign-key cycles can require changes to mappings, selection or load order.</p>
-        <p>Scriptella 1.8.0 retires DataMigrator generation in the CLI and Ant. Use <code>create-migration</code> for new templates. Previously generated ETL files still run with their original connection configuration. Use 1.7.0 if you need the original generator.</p>
+        <p>Use <code>create-migration</code> to generate templates. Scriptella 1.8.0 retired DataMigrator generation in the CLI and Ant. Previously generated ETL files still run with their original connection configuration. Use 1.7.0 if you need the original generator.</p>
       </section>
 
       <!-- GitHub star prompt: keep in sync with github-prompt.html -->

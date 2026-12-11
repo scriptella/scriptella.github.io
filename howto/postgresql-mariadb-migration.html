@@ -86,8 +86,7 @@
       <aside class="note" aria-labelledby="migration-directions">
         <strong id="migration-directions"><span aria-hidden="true">↔</span> Migration works in both directions</strong>
         <p>Scriptella supports migrations between PostgreSQL and MariaDB in either direction. This walkthrough uses PostgreSQL as the source and MariaDB as the target.</p>
-        <p>The same workflow applies to supported migrations involving MySQL, Oracle and H2.</p>
-        <p><a href="../reference/database-migration.html#compatibility">Explore supported database migrations</a></p>
+        <p>See the <a href="../reference/database-migration.html#compatibility">tested migration combinations</a> for workflows involving MySQL, Oracle and H2.</p>
       </aside>
 
       <p>For production-sized transfers, see <a href="../reference/database-migration.html#migrating-large-datasets">Migrating large datasets</a>.</p>
@@ -186,6 +185,8 @@ sh migration/run-migration.sh</code></pre>
       <p>Repeat the target query to verify two customers, three purchases, and joined rows <code>10 Lin 0.00</code>, <code>11 Ada 12.35</code> and <code>12 Lin 99.99</code>. If a real step fails, fix the cause and rerun the same shell command. See <a href="../reference/database-migration.html#manual-reset">manual reset</a> if you need to replay a completed step.</p>
       <p>Remove the disposable containers and their volumes when finished.</p>
       <pre><code id="remove-fixtures">docker rm -fv scriptella-demo-pg scriptella-demo-ma</code></pre>
+
+      <p>For help adapting this workflow to a production PostgreSQL or MariaDB migration, including tuning loads or validating the target data, see <a href="../support.html">commercial support</a>.</p>
 
       <!-- GitHub star prompt: keep in sync with github-prompt.html -->
       <aside class="github-prompt" aria-label="Support Scriptella">

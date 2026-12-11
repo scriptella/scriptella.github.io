@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MariaDB JDBC driver | Scriptella</title>
-  <meta name="description" content="Set up MariaDB with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="description" content="Set up MariaDB with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="canonical" href="https://scriptella.org/drivers/mariadb.html">
   <meta property="og:title" content="MariaDB JDBC driver | Scriptella">
-  <meta property="og:description" content="Set up MariaDB with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta property="og:description" content="Set up MariaDB with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Scriptella">
   <meta property="og:url" content="https://scriptella.org/drivers/mariadb.html">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
   <meta name="twitter:title" content="MariaDB JDBC driver | Scriptella">
-  <meta name="twitter:description" content="Set up MariaDB with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="twitter:description" content="Set up MariaDB with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -106,9 +106,15 @@
         <p><a href="../installation.html">Installation instructions</a> · <a href="../download.html">Download Scriptella</a></p>
       </section>
       <section>
-        <h2>Verified with Scriptella 1.7.0</h2>
-        <p><strong>MariaDB 11.8.8</strong> with JDBC driver <code>3.5.7</code>. Packaged validation passed parameterized writes and reads, migration in both directions with H2, commit, and rollback. The public Testcontainers check passed ETL copy, representative values, and rollback.</p>
-        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Compatibility evidence</a> · <a href="https://github.com/scriptella/scriptella-testcontainers/actions/runs/41696161604">Public Testcontainers run</a></p>
+        <h2>Compatibility verification</h2>
+        <p><strong>MariaDB 11.8.8</strong> with JDBC driver <code>3.5.7</code>. Scriptella 1.7.0 packaged validation passed parameterized writes and reads, migration in both directions with H2, commit, and rollback. Scriptella 1.8.0 Testcontainers verification passed ETL copy, representative values, and rollback.</p>
+        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Core database compatibility evidence</a></p>
+      </section>
+      <section>
+        <h2>Database migration</h2>
+        <p>If MariaDB is your migration source or target, see the <a href="../reference/database-migration.html#compatibility">tested database combinations</a>, which include PostgreSQL in both directions.</p>
+        <p>Using pgJDBC 42.7.14 and MariaDB Connector/J 3.5.10, the Scriptella 1.8.0 binary ZIP passed schema generation and simple migration between MariaDB 11.8.8 and PostgreSQL 17.11 in both directions and within each engine. The packaged walkthrough also verified flexible resume from PostgreSQL to MariaDB.</p>
+        <p>For assistance with complex production migrations, see <a href="../support.html">commercial support and consulting</a>.</p>
       </section>
       <section>
         <h2>Configuration notes</h2>

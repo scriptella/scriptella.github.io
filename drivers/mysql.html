@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MySQL JDBC driver | Scriptella</title>
-  <meta name="description" content="Set up MySQL with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="description" content="Set up MySQL with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="canonical" href="https://scriptella.org/drivers/mysql.html">
   <meta property="og:title" content="MySQL JDBC driver | Scriptella">
-  <meta property="og:description" content="Set up MySQL with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta property="og:description" content="Set up MySQL with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Scriptella">
   <meta property="og:url" content="https://scriptella.org/drivers/mysql.html">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
   <meta name="twitter:title" content="MySQL JDBC driver | Scriptella">
-  <meta name="twitter:description" content="Set up MySQL with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="twitter:description" content="Set up MySQL with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -106,9 +106,15 @@
         <p><a href="../installation.html">Installation instructions</a> · <a href="../download.html">Download Scriptella</a></p>
       </section>
       <section>
-        <h2>Verified with Scriptella 1.7.0</h2>
-        <p><strong>MySQL Server 8.4.11</strong> with JDBC driver <code>26.7.0</code>. One targeted packaged configuration passed connection, alias and URL selection, parameterized writes and reads, H2 migration in both directions, commit, and rollback.</p>
-        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Compatibility evidence</a></p>
+        <h2>Compatibility verification</h2>
+        <p><strong>MySQL Server 8.4.11</strong> with JDBC driver <code>26.7.0</code>. Scriptella 1.7.0 packaged validation for this server and driver pair passed connection, alias and URL selection, parameterized writes and reads, H2 migration in both directions, commit, and rollback.</p>
+        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Core database compatibility evidence</a></p>
+      </section>
+      <section>
+        <h2>Database migration</h2>
+        <p>The <a href="../reference/database-migration.html#mysql">MySQL migration guide</a> covers MySQL-to-MySQL moves and migrations between MySQL and PostgreSQL, including how to review auto-increment columns before loading.</p>
+        <p>A packaged Scriptella 1.8.0 development build verified target schema generation and simple migration for MySQL 8.4.11 with Connector/J 26.7.0 in the combinations above. See the <a href="../reference/database-migration.html#compatibility">migration matrix</a> for flexible recovery coverage.</p>
+        <p>For assistance with complex production migrations, see <a href="../support.html">commercial support and consulting</a>.</p>
       </section>
       <section>
         <h2>Configuration notes</h2>

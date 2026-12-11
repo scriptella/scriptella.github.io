@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scriptella: Simple ETL and script execution</title>
-  <meta name="description" content="Scriptella is an open-source Java ETL and script execution tool. Use lightweight XML configuration to integrate databases, transform data, and automate SQL.">
+  <title>Scriptella: Lightweight Java ETL and Database Migration</title>
+  <meta name="description" content="Scriptella is a lightweight, open-source Java ETL tool for database migration, data integration, and SQL automation. Generate editable schema SQL and migration ETLs.">
   <link rel="canonical" href="https://scriptella.org/">
-  <meta property="og:title" content="Scriptella: Simple ETL and script execution">
-  <meta property="og:description" content="Scriptella is an open-source Java ETL and script execution tool. Use lightweight XML configuration to integrate databases, transform data, and automate SQL.">
+  <meta property="og:title" content="Scriptella: Lightweight Java ETL and Database Migration">
+  <meta property="og:description" content="Scriptella is a lightweight, open-source Java ETL tool for database migration, data integration, and SQL automation. Generate editable schema SQL and migration ETLs.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Scriptella">
   <meta property="og:url" content="https://scriptella.org/">
@@ -18,8 +18,8 @@
   <meta property="og:image:height" content="897">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
-  <meta name="twitter:title" content="Scriptella: Simple ETL and script execution">
-  <meta name="twitter:description" content="Scriptella is an open-source Java ETL and script execution tool. Use lightweight XML configuration to integrate databases, transform data, and automate SQL.">
+  <meta name="twitter:title" content="Scriptella: Lightweight Java ETL and Database Migration">
+  <meta name="twitter:description" content="Scriptella is a lightweight, open-source Java ETL tool for database migration, data integration, and SQL automation. Generate editable schema SQL and migration ETLs.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -28,13 +28,12 @@
         "@type": "SoftwareApplication",
         "@id": "https://scriptella.org/#software",
         "name": "Scriptella",
-        "description": "Scriptella is an open-source Java ETL and script execution tool. Use lightweight XML configuration to integrate databases, transform data, and automate SQL.",
+        "description": "Scriptella is a lightweight, open-source Java ETL tool for database migration, data integration, and SQL automation. Generate editable schema SQL and migration ETLs.",
         "url": "https://scriptella.org/",
         "image": "https://scriptella.org/images/scriptella-og.jpg",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows",
         "softwareRequirements": "Java 17 or later",
-        "softwareVersion": "1.8.0",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "downloadUrl": "https://scriptella.org/download.html",
         "sameAs": "https://github.com/scriptella/scriptella-etl",
@@ -99,7 +98,7 @@
   <link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="favicon-192.png">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261129">
+  <link rel="stylesheet" href="style.css?v=20261211">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -132,10 +131,10 @@
       <div class="hero__inner">
         <div class="hero__copy">
           <h1 id="hero-title">Lightweight ETL for Java</h1>
-          <p class="hero__lede">Scriptella runs SQL and other scripts against multiple data sources from one XML file. Open source. No visual designer, application server, or proprietary runtime.</p>
+          <p class="hero__lede">Scriptella runs SQL and other scripts against multiple data sources from one XML file for data integration, database migration, and automation. Open source. No visual designer, application server, or proprietary runtime.</p>
           <div class="button-group">
             <a class="button" href="tutorial.html">Start the tutorial</a>
-            <a class="button button--secondary" href="download.html">Download 1.8.0</a>
+            <a class="button button--secondary" href="download.html">Download Scriptella</a>
             <a class="button button--secondary" href="demo.html">Interactive demo</a>
           </div>
         </div>
@@ -174,8 +173,8 @@
             <p>Run it directly, include files, bind query results as variables, and add expressions only where a transform needs them.</p>
           </article>
           <article class="feature-card">
-            <h3>CLI, Ant, Maven, API</h3>
-            <p>Run the same ETL file from the command line, Ant, Maven, or the Java API.</p>
+            <h3>CLI, Maven, Java API</h3>
+            <p>Run the same ETL file from the command line, Ant, Maven, or the Java API. See how to <a href="howto/migrate-from-ant.html">migrate from the Ant <code>&lt;sql&gt;</code> task</a>.</p>
           </article>
         </div>
       </section>
@@ -183,12 +182,12 @@
       <section id="usage" aria-labelledby="usage-title">
         <h2 id="usage-title">Typical uses</h2>
         <ul>
+          <li><a href="reference/database-migration.html">Database migration</a> with editable target schema SQL, generated migration ETLs, and table-level resumability in flexible mode.</li>
           <li><a href="tutorial.html#Copy+table+to+another+database">Copy a table from MySQL to PostgreSQL</a></li>
           <li><a href="howto/csv-to-postgresql.html">Import CSV into PostgreSQL</a> (<a href="demo.html">interactive demo</a> and <a href="benchmarks.html">CSV import benchmarks</a>)</li>
           <li><a href="howto/postgresql-to-json.html">Export PostgreSQL rows to JSON</a></li>
           <li><a href="howto/initialize-database.html">Initialize or upgrade a database on application startup</a></li>
           <li>Parameterized execution of SQL and other scripts</li>
-          <li><a href="howto/migrate-from-ant.html">Migrate from the Ant <code>&lt;sql&gt;</code> task</a></li>
         </ul>
       </section>
 
@@ -235,6 +234,10 @@
           <a class="route-card" href="tutorial.html">
             <strong>Tutorial</strong>
             <small>Install, run, copy a table.</small>
+          </a>
+          <a class="route-card" href="reference/database-migration.html">
+            <strong>Database migration</strong>
+            <small>Generate the target schema and move data between databases.</small>
           </a>
           <a class="route-card" href="reference/index.html">
             <strong>Reference</strong>

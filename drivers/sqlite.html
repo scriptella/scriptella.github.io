@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SQLite JDBC driver | Scriptella</title>
-  <meta name="description" content="Set up SQLite with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="description" content="Set up SQLite with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="canonical" href="https://scriptella.org/drivers/sqlite.html">
   <meta property="og:title" content="SQLite JDBC driver | Scriptella">
-  <meta property="og:description" content="Set up SQLite with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta property="og:description" content="Set up SQLite with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Scriptella">
   <meta property="og:url" content="https://scriptella.org/drivers/sqlite.html">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
   <meta name="twitter:title" content="SQLite JDBC driver | Scriptella">
-  <meta name="twitter:description" content="Set up SQLite with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="twitter:description" content="Set up SQLite with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -88,12 +88,12 @@
       </section>
       <section id="value-extraction">
         <h2>Value extraction</h2>
-        <p>Starting in Scriptella 1.8.0, SQLite BLOBs return byte arrays, including zero-length arrays for empty BLOBs. SQL NULL returns Java <code>null</code>.</p>
-        <p>Default extraction still uses cached JDBC column types for temporal conversion. To preserve mixed SQLite storage classes as returned by Xerial JDBC, set <code>raw.values=true</code> on the connection.</p>
+        <p>SQLite BLOBs return byte arrays, including zero-length arrays for empty BLOBs. SQL NULL returns Java <code>null</code>. The value extraction behavior described here requires Scriptella 1.8.0 or later.</p>
+        <p>Default extraction uses cached JDBC column types for temporal conversion. To preserve mixed SQLite storage classes as returned by Xerial JDBC, set <code>raw.values=true</code> on the connection.</p>
         <pre><code class="language-xml">&lt;connection id="source" driver="sqlite" url="jdbc:sqlite:source.db" classpath="lib/sqlite-jdbc-3.53.4.0.jar"&gt;
     raw.values=true
 &lt;/connection&gt;</code></pre>
-        <p>Raw extraction can return temporal values as text or numbers, according to the stored value. Source storage and destination affinity still determine precision. See the <a href="https://github.com/scriptella/scriptella-etl/blob/scriptella-parent-1.8.0/docs/sqlite.md#value-extraction">SQLite driver guide</a>.</p>
+        <p>Raw extraction can return temporal values as text or numbers, according to the stored value. Source storage and destination affinity still determine precision. See the <a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/sqlite.md#value-extraction">SQLite driver guide</a>.</p>
       </section>
       <section>
         <h2>Check the connection</h2>
@@ -113,9 +113,9 @@
         <p><a href="../installation.html">Installation instructions</a> · <a href="../download.html">Download Scriptella</a></p>
       </section>
       <section>
-        <h2>Verified with Scriptella 1.7.0</h2>
-        <p><strong>File-backed SQLite 3.53.4 (Xerial bundled engine)</strong> with JDBC driver <code>3.53.4.0</code>. The release-candidate test suite used a real temporary database file and checked alias and URL selection, schema creation, reads and writes, representative values, persistence, commit, and rollback.</p>
-        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Compatibility evidence</a> · <a href="https://github.com/scriptella/scriptella-etl/actions/runs/41683147031">Release-candidate CI</a> · <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/sqlite-to-postgresql">SQLite to PostgreSQL sample</a></p>
+        <h2>Compatibility verification</h2>
+        <p><strong>File-backed SQLite 3.53.4 (Xerial bundled engine)</strong> with JDBC driver <code>3.53.4.0</code>. Scriptella 1.8.0 tested a real temporary database file and checked alias and URL selection, schema creation, reads and writes, representative values, persistence, commit, and rollback. The suite also covered binary values, mixed storage classes, and raw temporal values.</p>
+        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Core database compatibility evidence</a> · <a href="https://github.com/scriptella/scriptella-etl/tree/scriptella-parent-1.7.0/samples/sqlite-to-postgresql">SQLite to PostgreSQL sample</a></p>
       </section>
       <section>
         <h2>Configuration notes</h2>

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oracle JDBC driver | Scriptella</title>
-  <meta name="description" content="Set up Oracle with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="description" content="Set up Oracle with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="canonical" href="https://scriptella.org/drivers/oracle.html">
   <meta property="og:title" content="Oracle JDBC driver | Scriptella">
-  <meta property="og:description" content="Set up Oracle with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta property="og:description" content="Set up Oracle with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Scriptella">
   <meta property="og:url" content="https://scriptella.org/drivers/oracle.html">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
   <meta name="twitter:title" content="Oracle JDBC driver | Scriptella">
-  <meta name="twitter:description" content="Set up Oracle with Scriptella using a pinned JDBC driver, a read-only ETL example, and Scriptella 1.7.0 compatibility results.">
+  <meta name="twitter:description" content="Set up Oracle with Scriptella using a pinned JDBC driver, a read-only ETL example, and compatibility results.">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" href="../favicon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -106,9 +106,15 @@
         <p><a href="../installation.html">Installation instructions</a> · <a href="../download.html">Download Scriptella</a></p>
       </section>
       <section>
-        <h2>Verified with Scriptella 1.7.0</h2>
-        <p><strong>Oracle Free 23.26.2</strong> with JDBC driver <code>23.26.3.0.0</code>. The public Testcontainers check passed ETL copy, representative values, and rollback. Coverage is limited to this Oracle Free configuration and is narrower than the packaged migration coverage for PostgreSQL and MariaDB.</p>
-        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Compatibility evidence</a> · <a href="https://github.com/scriptella/scriptella-testcontainers/actions/runs/41696161604">Public Testcontainers run</a></p>
+        <h2>Compatibility verification</h2>
+        <p><strong>Oracle Free 23.26.2</strong> with JDBC driver <code>23.26.3.0.0</code>. Scriptella 1.8.0 Testcontainers verification passed ETL copy, representative values, and rollback. Coverage is limited to this Oracle Free configuration.</p>
+        <p><a href="https://github.com/scriptella/scriptella-etl/blob/master/docs/core-database-compatibility.md">Core database compatibility evidence</a></p>
+      </section>
+      <section>
+        <h2>Database migration</h2>
+        <p>For an Oracle-to-PostgreSQL migration, see the <a href="../reference/database-migration.html#oracle">Oracle migration guide</a> for supported schema objects, type mappings, and differences in how the databases handle values.</p>
+        <p>A packaged Scriptella 1.8.0 development build verified target schema generation and simple migration for Oracle Free 23.26.2 with ojdbc17 23.26.3.0.0, within Oracle and in both directions with PostgreSQL. See the guide for the verified scalar scope and flexible recovery coverage.</p>
+        <p>For assistance with complex production migrations, see <a href="../support.html">commercial support and consulting</a>.</p>
       </section>
       <section>
         <h2>Configuration notes</h2>
