@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive CSV import demo | Scriptella</title>
+  <meta name="description" content="Watch Scriptella import 100,000 CSV records into PostgreSQL and verify the results with SQL. Download the example files to reproduce the run.">
+  <link rel="canonical" href="https://scriptella.org/demo.html">
+  <meta property="og:title" content="Interactive CSV import demo | Scriptella">
+  <meta property="og:description" content="Watch Scriptella import 100,000 CSV records into PostgreSQL and verify the results with SQL. Download the example files to reproduce the run.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Scriptella">
+  <meta property="og:url" content="https://scriptella.org/demo.html">
+  <meta property="og:image" content="https://scriptella.org/images/scriptella-og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Scriptella lightweight Java ETL tool with SQL to JSON, CSV and database pipeline">
+  <meta property="og:image:width" content="1720">
+  <meta property="og:image:height" content="897">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://scriptella.org/images/scriptella-og.jpg">
+  <meta name="twitter:title" content="Interactive CSV import demo | Scriptella">
+  <meta name="twitter:description" content="Watch Scriptella import 100,000 CSV records into PostgreSQL and verify the results with SQL. Download the example files to reproduce the run.">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="favicon-192.png">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261129">
+  <link rel="stylesheet" href="demo/terminal-demo.css">
+  <link rel="stylesheet" href="demo/demo.css">
+  <script type="module" src="demo/demo.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <div class="site-header__inner">
+        <a class="site-logo" href="index.html" aria-label="Scriptella home">
+          <img class="site-logo__dark" src="images/scriptella-logo.svg" width="190" height="38" alt="Scriptella">
+          <img class="site-logo__light" src="images/scriptella-logo-light.svg" width="190" height="38" alt="Scriptella">
+        </a>
+        <ul>
+          <li><a href="reference/index.html">Documentation</a></li>
+          <li><a href="tutorial.html">Tutorial</a></li>
+          <li><a href="demo.html" aria-current="page">Demo</a></li>
+          <li><a href="installation.html">Install</a></li>
+          <li><a href="download.html">Download</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+        </ul>
+        <div class="header-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle data-theme-current="system" aria-label="Color theme: System. Switch to Light." title="System theme: switch to Light">
+          <span class="visually-hidden">Change color theme</span>
+        </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main id="main-content" class="page-shell demo-page">
+    <h1>Import CSV into PostgreSQL</h1>
+    <p class="lede">Watch Scriptella 1.8.0 import 100,000 contacts from a CSV file into PostgreSQL, report progress, and verify the result with SQL.</p>
+
+    <section class="demo-player" aria-label="CSV import walkthrough" aria-describedby="playback-note">
+      <noscript><p>Enable JavaScript to play the walkthrough.</p></noscript>
+    </section>
+    <p id="playback-note" class="demo-note">Based on a real Scriptella run. Playback is condensed.</p>
+
+    <section class="demo-etl" aria-labelledby="how-import-works">
+      <h2 id="how-import-works">How the import works</h2>
+      <p>The CSV driver reads each record automatically, so the <code>&lt;query&gt;</code> needs no query expression. Scriptella uses the CSV header to bind <code>?id</code>, <code>?name</code>, and <code>?email</code> as JDBC parameters for the PostgreSQL <code>INSERT</code>.</p>
+      <div class="demo-code-panels">
+        <figure class="hero__example demo-code-panel">
+          <figcaption class="code-label">contacts.csv</figcaption>
+          <pre><code class="language-csv">id,name,email
+1,Ada Lovelace,ada@example.com
+2,"Rivera, Sam",sam@example.com</code></pre>
+        </figure>
+        <figure class="hero__example demo-code-panel">
+          <figcaption class="code-label">import.etl.xml (excerpt)</figcaption>
+          <pre><code class="language-xml"><span class="syntax-tag">&lt;query</span> <span class="syntax-attribute">connection-id</span>=<span class="syntax-string">"source"</span>&gt;
+    <span class="syntax-tag">&lt;script</span> <span class="syntax-attribute">connection-id</span>=<span class="syntax-string">"target"</span>&gt;
+        <span class="syntax-keyword">INSERT INTO</span> public.csv_contacts (id, name, email)
+        <span class="syntax-keyword">VALUES</span> (<span class="syntax-keyword">CAST</span>(<span class="syntax-variable">?id</span> <span class="syntax-keyword">AS</span> integer), <span class="syntax-variable">?name</span>, <span class="syntax-variable">?email</span>);
+    <span class="syntax-tag">&lt;/script&gt;</span>
+<span class="syntax-tag">&lt;/query&gt;</span></code></pre>
+        </figure>
+      </div>
+    </section>
+
+    <section class="demo-reproduce" aria-labelledby="reproduce">
+      <h2 id="reproduce">Run the example</h2>
+      <p>Start with an empty <code>public.csv_contacts</code> table in your demo database. Download the example files, then follow the steps below.</p>
+      <ul>
+        <li>Example downloads include the <a href="demo/csv-import/schema.sql" download>schema</a>, <a href="demo/csv-import/generate.sql" download>CSV generator</a>, <a href="demo/csv-import/import.etl.xml" download>ETL</a>, and <a href="demo/csv-import/verify.sql" download>verification SQL</a></li>
+        <li><a href="howto/csv-to-postgresql.html">CSV import guide</a> and <a href="download.html">Scriptella download</a></li>
+      </ul>
+      <details>
+        <summary>Reproduce the recorded run</summary>
+        <ol>
+          <li>Install Java 17 or later, Scriptella 1.8.0 and the PostgreSQL client. Save the four example files together and put <a href="https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.13/postgresql-42.7.13.jar"><code>postgresql-42.7.13.jar</code></a> in <code>lib/</code> below them.</li>
+          <li>Connect to a fresh PostgreSQL demo database. Set the usual <code>PGHOST</code>, <code>PGPORT</code>, <code>PGDATABASE</code> and <code>PGUSER</code> variables for <code>psql</code>. Set <code>SCRIPTELLA_DB_URL</code> to the JDBC URL for the same database and provide <code>SCRIPTELLA_DB_USER</code> and <code>SCRIPTELLA_DB_PASSWORD</code>.</li>
+          <li>Create the table and generate the CSV.
+            <pre><code>psql -X -v ON_ERROR_STOP=1 &lt; schema.sql
+psql -X -v ON_ERROR_STOP=1 -q &lt; generate.sql &gt; contacts.csv</code></pre>
+          </li>
+          <li>Confirm the destination table is empty. Continue only if the count is <code>0</code>.
+            <pre><code>psql -X -v ON_ERROR_STOP=1 -Atc 'SELECT count(*) FROM public.csv_contacts;'</code></pre>
+          </li>
+          <li>Run the import, then check the table.
+            <pre><code>scriptella.sh --progress=1s import.etl.xml
+psql -X -v ON_ERROR_STOP=1 -P pager=off &lt; verify.sql</code></pre>
+          </li>
+        </ol>
+        <p>Before repeating the example, clear the demo table. This command deletes all rows from <code>public.csv_contacts</code> in the connected database.</p>
+        <pre><code>psql -X -v ON_ERROR_STOP=1 -c 'TRUNCATE TABLE public.csv_contacts;'</code></pre>
+      </details>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Scriptella</strong> · Licensed under the Apache License, Version 2.0.</p>
+      <p class="site-footer__credit">Built by <a class="pvrlabs-wordmark" href="https://pvrlabs.xyz" aria-label="PVR Labs"><span class="pvrlabs-wordmark__accent">PVR</span><span class="pvrlabs-wordmark__light">Labs</span></a></p>
+      <nav aria-label="Footer navigation">
+        <ul>
+          <li><a href="reference/index.html">Documentation</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="docs/api/index.html">API Docs</a></li>
+          <li><a href="docs/dtd/index.html">DTD Reference</a></li>
+          <li><a href="https://github.com/scriptella/scriptella-etl">GitHub</a></li>
+          <li><a href="benchmarks.html">Benchmarks</a></li>
+          <li><a href="changes.html">Change History</a></li>
+          <li><a href="license.html">License</a></li>
+          <li><a href="support.html">Support</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <!-- StatCounter: existing Scriptella project configuration -->
+  <script>
+    var sc_project = 10775960;
+    var sc_invisible = 1;
+    var sc_security = "53eaed1c";
+  </script>
+  <script defer src="https://secure.statcounter.com/counter/counter.js"></script>
+  <!-- End StatCounter -->
+</body>
+</html>
