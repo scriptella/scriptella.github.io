@@ -1,4 +1,6 @@
 // Excerpts from evidence/*.txt. Playback delays are independent of run time.
+const importResult = 'Executed 1 query, 1 script, 100000 statements\nTotal working time: 2 minutes 8.4 seconds'
+
 export const csvImportDemo = [
   {
     name: 'Prepare',
@@ -32,13 +34,15 @@ export const csvImportDemo = [
       { after: 1400, text: '[00:20] 16,125 statements | 803/s', replace: true, color: 'muted' },
       { after: 1550, text: '[00:40] 32,831 statements | 817/s', replace: true, color: 'muted' },
       { after: 1600, text: '[02:07] 99,268 statements | 778/s', replace: true, color: 'muted' },
-      { after: 880, text: "Executed 1 query, 1 script, 100000 statements\nTotal working time: 2 minutes 8.4 seconds", color: 'success' }
+      { after: 880, text: importResult, color: 'success' }
     ],
     hold: 3350
   },
   {
     name: 'Verify',
     screen: [
+      importResult,
+      '',
       '# Check the row count and the two contacts from the CSV preview.',
       ''
     ],

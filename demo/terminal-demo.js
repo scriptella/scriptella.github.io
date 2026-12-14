@@ -1,5 +1,5 @@
 // Each stage owns its opening screen. Event times use the scenario clock.
-export function createTerminalDemo(container, stages, { title = 'Terminal', speed = 1 } = {}) {
+export function createTerminalDemo(container, stages, { title = 'Terminal', speed = 1, autoplay = false } = {}) {
     if (!Array.isArray(stages) || !stages.length) throw new TypeError('Provide at least one stage')
     const rates = [0.5, 1, 2, 4]
     if (!rates.includes(speed)) throw new RangeError('Speed must be 0.5, 1, 2 or 4')
@@ -21,6 +21,7 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
     })
 
     const doc = container.ownerDocument
+    const reducedMotion = doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)')
     function element(tag, parent, className, text = '') {
         const node = doc.createElement(tag)
         node.className = className
@@ -47,7 +48,10 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
     function button(label, click) {
         const node = element('button', controls, '', label)
         node.type = 'button'
-        node.onclick = click
+        node.onclick = () => {
+            cancelAutoplay()
+            click()
+        }
         return node
     }
     const back = button('Back', () => seek(index - 1))
@@ -58,13 +62,52 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
     const select = element('select', speedLabel, '')
     for (const rate of rates) element('option', select, '', rate + '×').value = rate
     select.value = speed
-    select.onchange = () => setSpeed(Number(select.value))
+    select.onchange = () => {
+        cancelAutoplay()
+        setSpeed(Number(select.value))
+    }
+    controls.addEventListener('pointerdown', cancelAutoplay)
+    controls.addEventListener('focusin', cancelAutoplay)
     const indicator = element('span', controls, 'td-stage')
     indicator.setAttribute('role', 'status')
 
     let index = 0, elapsed = 0, anchor = 0, eventIndex = 0
     let playing = false, finished = false, disposed = false
     let timer, characters, interval, events, duration, lastOutput
+    let autoplayObserver, autoplayTimer
+    let inViewport = false, resumeOnVisible = false
+    const autoplayThreshold = 0.25
+
+    function cancelAutoplay() {
+        if (!autoplayObserver) return
+        clearTimeout(autoplayTimer)
+        autoplayObserver.disconnect()
+        autoplayObserver = undefined
+        reducedMotion.removeEventListener('change', updateAutoplay)
+    }
+
+    function updateAutoplay() {
+        clearTimeout(autoplayTimer)
+        if (!autoplayObserver || !inViewport || doc.hidden || reducedMotion.matches) return
+        autoplayTimer = setTimeout(() => {
+            const entries = autoplayObserver.takeRecords()
+            if (entries.length) inViewport = entries.at(-1).intersectionRatio >= autoplayThreshold
+            if (!inViewport || doc.hidden || reducedMotion.matches) return
+            play()
+        }, 750)
+    }
+
+    function onVisibilityChange() {
+        if (doc.hidden) {
+            if (playing) {
+                pause()
+                resumeOnVisible = true
+            }
+        } else if (resumeOnVisible) {
+            play()
+        }
+        updateAutoplay()
+    }
 
     function line(text, color) {
         const node = element('div', transcript, 'td-line', text)
@@ -82,7 +125,7 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
         lastOutput = transcript.lastElementChild
         input.hidden = false
         characters = Array.from(stage.command ?? '')
-        interval = stage.type === false || doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 55
+        interval = stage.type === false || reducedMotion.matches ? 0 : 55
         duration = interval * characters.length
         events = (stage.output ?? []).map(event => {
             duration += event.after ?? 0
@@ -147,7 +190,13 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
     }
 
     function play() {
+        cancelAutoplay()
         if (disposed || playing) return
+        if (doc.hidden) {
+            resumeOnVisible = true
+            return
+        }
+        resumeOnVisible = false
         if (finished) loadStage(0)
         playing = true
         toggle.textContent = 'Pause'
@@ -156,6 +205,8 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
     }
 
     function pause() {
+        cancelAutoplay()
+        resumeOnVisible = false
         if (!playing) return
         clearTimeout(timer)
         advanceClock()
@@ -189,6 +240,8 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
     }
 
     function destroy() {
+        cancelAutoplay()
+        doc.removeEventListener('visibilitychange', onVisibilityChange)
         clearTimeout(timer)
         disposed = true
         playing = false
@@ -196,5 +249,14 @@ export function createTerminalDemo(container, stages, { title = 'Terminal', spee
     }
 
     loadStage(0)
+    doc.addEventListener('visibilitychange', onVisibilityChange)
+    if (autoplay && !reducedMotion.matches && doc.defaultView.IntersectionObserver) {
+        autoplayObserver = new doc.defaultView.IntersectionObserver(entries => {
+            inViewport = entries.at(-1).intersectionRatio >= autoplayThreshold
+            updateAutoplay()
+        }, { threshold: autoplayThreshold })
+        autoplayObserver.observe(frame)
+        reducedMotion.addEventListener('change', updateAutoplay)
+    }
     return { play, pause, seek, restart, setSpeed, destroy }
 }
