@@ -363,6 +363,15 @@ a:hover {
 .hero__lede {
   max-width: 57ch;
   font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.hero__release {
+  margin-bottom: 0.75rem;
+}
+
+.hero__release + .button-group {
+  margin-top: 0;
 }
 
 .hero__example {
